@@ -31,27 +31,53 @@
   /* 상단 메뉴 */
   header { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
   header .wrap { display:flex; align-items:center; height:64px; gap:28px; }
-  /* 바구니 로고 — hireward.co.kr(higher_shop) 로고와 같은 마크·색 */
+  /* 바구니 로고 — hireward.co.kr(higher_shop)과 같은 마크, 색만 이 페이지 초록으로 */
   .logo { display:flex; align-items:center; gap:10px; }
-  .logo-mark { flex:none; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#a5b4fc 0%,#6366f1 45%,#7c3aed 100%); box-shadow:0 6px 16px rgba(99,102,241,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+  .logo-mark { flex:none; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#7CF0B0 0%,#03C75A 45%,#02A84C 100%); box-shadow:0 6px 16px rgba(3,199,90,.35), inset 0 1px 0 rgba(255,255,255,.35); }
   .logo-mark svg { width:19px; height:19px; }
   .logo-txt b { display:block; font-size:19px; font-weight:900; letter-spacing:-.03em; line-height:1.05; }
-  .logo-txt small { display:block; margin-top:2px; font-size:9px; font-weight:700; letter-spacing:.28em; color:#6366f1; }
+  .logo-txt small { display:block; margin-top:2px; font-size:9px; font-weight:700; letter-spacing:.28em; color:var(--green-dark); }
   nav { display:flex; gap:22px; font-size:15px; color:var(--ink-2); margin-left:auto; }
   nav a:hover { color:var(--green); }
   header .btn { height:40px; padding:0 16px; font-size:14px; }
   @media (max-width:900px) { nav { display:none; } header .btn { margin-left:auto; } }
 
   /* 메인 */
-  .hero { background:var(--bg); overflow:hidden; padding:0; }
-  .hero .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:none; padding:0; min-height:clamp(680px, 50vw, 780px); }
-  .hero-text { padding:40px 24px 40px max(24px, calc((100vw - 1132px) / 2)); align-self:center; position:relative; z-index:1; }
-  .hero h1 { font-size:clamp(34px, 3.4vw, 50px); line-height:1.2; font-weight:800; letter-spacing:-.03em; }
-  .hero h1 .g { color:var(--green); white-space:nowrap; }
-  .hero .en { color:var(--muted); font-size:20px; margin-top:12px; }
-  .hero .lead { margin-top:28px; max-width:500px; font-size:19px; color:var(--ink-2); }
-  .hero .lead b { color:var(--ink); }
-  .hero-cta { display:flex; gap:12px; margin-top:40px; flex-wrap:wrap; }
+  /* 대문: 어두운 배경 + 초록 빛 + 큰 한 줄 카피 + 실적 숫자 */
+  .hero { position:relative; overflow:hidden; padding:0; color:#fff;
+    background:radial-gradient(60% 70% at 78% 45%, rgba(3,199,90,.38) 0%, rgba(3,199,90,0) 70%),
+               radial-gradient(40% 50% at 10% 100%, rgba(3,199,90,.18) 0%, rgba(3,199,90,0) 70%),
+               linear-gradient(160deg, #07140D 0%, #0B1D14 55%, #0E2418 100%); }
+  .hero::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size:56px 56px; mask-image:radial-gradient(80% 80% at 60% 40%, #000 30%, transparent 80%); -webkit-mask-image:radial-gradient(80% 80% at 60% 40%, #000 30%, transparent 80%); }
+  .hero .wrap { position:relative; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); max-width:none; padding:0; min-height:clamp(700px, 52vw, 820px); }
+  .hero-text { padding:56px 24px 56px max(24px, calc((100vw - 1132px) / 2)); align-self:center; position:relative; z-index:1; }
+  .pill { display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(3,199,90,.45); background:rgba(3,199,90,.12); color:#7CF0B0; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:700; }
+  .pill i { width:8px; height:8px; border-radius:50%; background:#03C75A; box-shadow:0 0 0 4px rgba(3,199,90,.25); }
+  .hero h1 { margin-top:24px; font-size:clamp(42px, 5.2vw, 78px); line-height:1.12; font-weight:900; letter-spacing:-.04em; }
+  .hero h1 .g { background:linear-gradient(90deg, #03C75A, #7CF0B0); -webkit-background-clip:text; background-clip:text; color:transparent; white-space:nowrap; }
+  .hero .lead { margin-top:24px; max-width:600px; font-size:clamp(17px, 1.4vw, 20px); color:#B8C7BE; }
+  .hero .lead b { color:#fff; }
+  .hero-cta { display:flex; gap:12px; margin-top:36px; flex-wrap:wrap; }
+  .hero .btn { height:58px; padding:0 30px; font-size:17px; }
+  .hero .btn-green { box-shadow:0 12px 30px rgba(3,199,90,.35); }
+  .btn-ghost { background:rgba(255,255,255,.06); color:#fff; border:1px solid rgba(255,255,255,.22); }
+  .btn-ghost:hover { background:rgba(255,255,255,.12); }
+  .proof { display:flex; gap:0; margin-top:48px; border-top:1px solid rgba(255,255,255,.12); padding-top:28px; max-width:560px; }
+  .proof div { flex:1; padding-right:20px; }
+  .proof div + div { padding-left:20px; border-left:1px solid rgba(255,255,255,.12); }
+  .proof b { display:block; font-size:clamp(26px, 2.4vw, 36px); font-weight:900; letter-spacing:-.02em; line-height:1.15; }
+  .proof b span { color:#03C75A; }
+  .proof small { color:#8FA197; font-size:14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-text > * { animation:up .7s cubic-bezier(.2,.7,.2,1) backwards; }
+    .hero-text > :nth-child(2) { animation-delay:.08s; } .hero-text > :nth-child(3) { animation-delay:.16s; }
+    .hero-text > :nth-child(4) { animation-delay:.24s; } .hero-text > :nth-child(5) { animation-delay:.32s; }
+    .phone { animation:phoneIn 1s cubic-bezier(.2,.7,.2,1) .15s backwards; }
+    @keyframes up { from { opacity:0; transform:translateY(18px); } }
+    @keyframes phoneIn { from { opacity:0; transform:perspective(1800px) rotateY(-14deg) rotateX(6deg) rotate(8deg) translateY(60px); } }
+  }
 
   /* 상품 소개 띠 */
   .about { background:linear-gradient(135deg, #03C75A 0%, #02A84C 100%); color:#fff; padding:96px 0; }
@@ -63,9 +89,9 @@
   .step h3 { font-size:21px; margin-top:22px; }
   .step p { color:var(--ink-2); margin-top:10px; font-size:16px; }
   @media (max-width:860px) { .steps { grid-template-columns:1fr; } .about { padding:72px 0; } }
-  /* 오른쪽 그림: 초록 사선 배경 + CSS로 그린 휴대폰(이미지 없음 → 어느 크기에서도 선명) */
-  .hero-visual { position:relative; display:grid; place-items:center; overflow:hidden; min-height:640px; }
-  .hero-visual::before { content:""; position:absolute; inset:0; background:linear-gradient(155deg, #03C75A 0%, #22D07A 45%, #A6EBC5 100%); clip-path:polygon(26% 0, 100% 0, 100% 100%, 60% 100%); }
+  /* 오른쪽 그림: CSS로 그린 휴대폰(이미지 없음 → 어느 크기에서도 선명) + 뒤쪽 초록 원형 빛 */
+  .hero-visual { position:relative; display:grid; place-items:center; min-height:640px; }
+  .hero-visual::before { content:""; position:absolute; width:min(560px, 90%); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, rgba(3,199,90,.55) 0%, rgba(3,199,90,.12) 45%, rgba(3,199,90,0) 70%); }
   .phone { position:relative; width:300px; height:620px; border-radius:52px; padding:11px; background:linear-gradient(145deg, #3A3D42, #111316 40%, #2A2D31); box-shadow:inset 0 0 0 2px #4A4E54, inset 0 0 0 5px #0B0C0E, -30px 50px 80px rgba(10,40,25,.35), -8px 14px 24px rgba(0,0,0,.25); transform:perspective(1800px) rotateY(-14deg) rotateX(6deg) rotate(8deg); }
   .phone::before, .phone::after { content:""; position:absolute; left:-3px; width:4px; border-radius:3px 0 0 3px; background:#2A2D31; }
   .phone::before { top:150px; height:44px; } .phone::after { top:206px; height:72px; }
@@ -84,6 +110,10 @@
   .sort { display:flex; justify-content:space-between; padding:0 16px 6px; font-size:11px; color:#8A9099; }
   .item { display:flex; gap:10px; margin:0 10px; padding:10px 6px; border-bottom:1px solid #F0F2F4; position:relative; }
   .item .th { width:62px; height:62px; border-radius:10px; flex:none; }
+  /* 썸네일 속 군고구마(껍질 + 갈라진 노란 속) */
+  .th.sp { position:relative; overflow:hidden; }
+  .th.sp::before { content:""; position:absolute; left:7px; top:18px; width:48px; height:26px; border-radius:50% 46% 48% 52% / 60% 55% 45% 40%; background:radial-gradient(ellipse at 35% 30%, #A0556B 0%, #7A3448 55%, #4E1F2E 100%); transform:rotate(-18deg); box-shadow:0 4px 6px rgba(80,30,20,.25); }
+  .th.sp::after { content:""; position:absolute; left:16px; top:23px; width:30px; height:12px; border-radius:50%; background:radial-gradient(ellipse at 50% 40%, #FFE27A 0%, #F7B733 60%, #E08E1B 100%); transform:rotate(-18deg); }
   .item .tx { min-width:0; }
   .item .tt { font-size:11.5px; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .item .pr { font-weight:800; font-size:13px; margin-top:3px; } .item .pr em { font-style:normal; color:#E5484D; margin-right:4px; }
@@ -101,9 +131,13 @@
   }
   @media (max-width:1100px) {
     .hero .wrap { grid-template-columns:1fr; min-height:0; }
-    .hero-text { padding:56px 24px 24px; }
-    .hero-visual { min-height:560px; }
-    .hero-visual::before { clip-path:polygon(30% 0, 100% 0, 100% 100%, 0 100%, 0 40%); }
+    .hero-text { padding:56px 24px 16px; }
+    .hero-visual { min-height:600px; }
+  }
+  @media (max-width:520px) {
+    .proof { margin-top:36px; } .proof div { padding-right:10px; } .proof div + div { padding-left:10px; }
+    .proof small { font-size:12px; }
+    .hero .btn { flex:1; padding:0 16px; }
   }
   @media (max-width:520px) {
     .hero-visual { min-height:500px; }
@@ -277,12 +311,17 @@
 <section class="hero" id="top">
   <div class="wrap">
     <div class="hero-text">
-      <h1><span class="g">네이버 쇼핑 상품 유입</span><br>광고 제안서</h1>
-      <p class="en">Naver Shopping AD Proposal</p>
-      <p class="lead">네이버에서 판매 중인 상품에 <b>실유저 기반으로 정해진 유입수만큼</b> 방문하여 네이버 쇼핑 순위를 높이는 광고 상품입니다.</p>
+      <span class="pill"><i></i>네이버 쇼핑 순위 전문 · 바구니</span>
+      <h1>내 상품을<br><span class="g">검색 1페이지</span>로</h1>
+      <p class="lead">실유저가 정해진 수만큼 내 상품을 찾아 들어옵니다.<br><b>7일 · 700유입 · 28,000원</b>으로 순위가 오르는 걸 직접 확인하세요.</p>
       <div class="hero-cta">
-        <a class="btn btn-green" href="#data">순위 데이터 보기</a>
-        <a class="btn btn-line" href="#price">단가 확인</a>
+        <a class="btn btn-green" href="#faq">무료 상담 신청</a>
+        <a class="btn btn-ghost" href="#data">순위 상승 사례 보기</a>
+      </div>
+      <div class="proof">
+        <div><b>19<span>개</span></b><small>1위까지 오른 상품</small></div>
+        <div><b>80<span>계단</span></b><small>최대 순위 상승</small></div>
+        <div><b>하루 6<span>번</span></b><small>순위 자동 확인</small></div>
       </div>
     </div>
     <div class="hero-visual" aria-label="네이버 쇼핑 검색 결과에서 내 상품이 1위로 올라온 휴대폰 화면">
@@ -290,38 +329,38 @@
         <div class="screen">
           <div class="island"></div>
           <div class="sb"><span>9:41</span><i><b style="height:4px"></b><b style="height:6px"></b><b style="height:8px"></b><b style="height:10px"></b></i></div>
-          <div class="srch"><span class="n">N</span>강아지 침대<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2124" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+          <div class="srch"><span class="n">N</span>군고구마<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2124" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
           <div class="tabs-m"><span class="on">전체상품</span><span>가격비교</span><span>스토어</span></div>
-          <div class="chips"><span class="on">전체</span><span>방석형</span><span>하우스</span><span>쿠션</span><span>대형견</span></div>
+          <div class="chips"><span class="on">전체</span><span>꿀고구마</span><span>냉동</span><span>오븐구이</span><span>3kg</span></div>
           <div class="sort"><span>네이버 랭킹순 ▾</span><span>필터</span></div>
           <div class="item me">
             <span class="rank">1</span><span class="up">▲ 45</span>
-            <div class="th" style="background:linear-gradient(135deg,#F7E3C8,#E8C9A0)"></div>
-            <div class="tx"><p class="tt">[내 상품] 저소음 원목 강아지 침대 방석 세트</p><p class="pr"><em>12%</em>39,800원</p><p class="rv">리뷰 1,284 · 찜 3,021</p></div>
+            <div class="th sp" style="background:linear-gradient(135deg,#FFE7C2,#F5C58A)"></div>
+            <div class="tx"><p class="tt">[내 상품] 해남 꿀 군고구마 오븐구이 냉동 1kg</p><p class="pr"><em>15%</em>12,900원</p><p class="rv">리뷰 2,184 · 찜 5,021</p></div>
           </div>
           <div class="item">
             <span class="rank">2</span>
-            <div class="th" style="background:linear-gradient(135deg,#DDE6F3,#B9C8DF)"></div>
-            <div class="tx"><p class="tt">사계절 강아지 쿠션 침대 대형 빅사이즈</p><p class="pr">45,900원</p><p class="rv">리뷰 862 · 찜 1,450</p></div>
+            <div class="th sp" style="background:linear-gradient(135deg,#FBE3D2,#EFC2A3)"></div>
+            <div class="tx"><p class="tt">여주 밤 군고구마 전자레인지용 10팩</p><p class="pr">15,800원</p><p class="rv">리뷰 962 · 찜 1,450</p></div>
           </div>
           <div class="item">
             <span class="rank">3</span>
-            <div class="th" style="background:linear-gradient(135deg,#EDE3F5,#D2C2E3)"></div>
-            <div class="tx"><p class="tt">반려견 하우스형 침대 쿠션 분리형</p><p class="pr"><em>8%</em>32,400원</p><p class="rv">리뷰 540 · 찜 980</p></div>
+            <div class="th sp" style="background:linear-gradient(135deg,#F7E6D8,#E6C7AE)"></div>
+            <div class="tx"><p class="tt">무안 황토 호박고구마 군고구마 2kg</p><p class="pr"><em>8%</em>18,400원</p><p class="rv">리뷰 640 · 찜 980</p></div>
           </div>
           <div class="item">
             <span class="rank">4</span>
-            <div class="th" style="background:linear-gradient(135deg,#E3F1E8,#BFDCCB)"></div>
-            <div class="tx"><p class="tt">메모리폼 강아지 매트 방수 커버</p><p class="pr">28,900원</p><p class="rv">리뷰 411 · 찜 702</p></div>
+            <div class="th sp" style="background:linear-gradient(135deg,#FFF0D9,#F2D3A4)"></div>
+            <div class="tx"><p class="tt">숙성 꿀 군고구마 간식 개별포장 20개</p><p class="pr">21,900원</p><p class="rv">리뷰 411 · 찜 702</p></div>
           </div>
           <div class="item">
             <span class="rank">5</span>
-            <div class="th" style="background:linear-gradient(135deg,#F5E6E6,#E2C4C4)"></div>
-            <div class="tx"><p class="tt">강아지 계단형 침대 소형견 전용</p><p class="pr">36,000원</p><p class="rv">리뷰 298 · 찜 515</p></div>
+            <div class="th sp" style="background:linear-gradient(135deg,#F6E2E0,#E4BFB8)"></div>
+            <div class="tx"><p class="tt">제주 군고구마 말랭이 반건조 500g</p><p class="pr">9,900원</p><p class="rv">리뷰 298 · 찜 515</p></div>
           </div>
         </div>
       </div>
-      <div class="float f1" aria-hidden="true">키워드 순위<b>46위 → <span>1위</span></b></div>
+      <div class="float f1" aria-hidden="true">키워드 ‘병원명함’<b>67위 → <span>1위</span></b></div>
       <div class="float f2" aria-hidden="true">7일 유입<b>700<span>+</span></b></div>
     </div>
   </div>
@@ -499,7 +538,7 @@
 <script src="firebase-config.js"></script>
 <script>
 // 순위 데이터: r = [유입 전, 1일째 최고, 2일째 최고, …], 101 = 100위 밖.
-// d·n = 하루 목표·진행 일수(바구니 순위 측정 기록 shop/ranks에서 뽑음), d 없는 5개 = 제안서 PDF 레퍼런스(순위 흐름만 있음)
+// d·n = 하루 목표·진행 일수(바구니 순위 측정 기록 shop/ranks에서 뽑음), d 없는 5개 = 기획 PDF 레퍼런스(순위 흐름만 있음)
 const CASES = [
   { kw: '파티풍선', r: [101, 61, 23, 21], d: 100, n: 7 },
   { kw: '가랜드', r: [86, 6], d: 100, n: 7 },
