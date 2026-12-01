@@ -797,7 +797,7 @@ document.addEventListener('click', e => {
 });
 if (location.hash) {  // #이 붙은 주소로 들어와도 그 위치로 간 뒤 주소에서 #만 지움
   const t = document.getElementById(location.hash.slice(1));
-  if (location.protocol !== 'file:') history.replaceState(null, '', location.pathname + location.search);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}  // # 표시를 지워야 새로고침 때 그 위치로 다시 안 감(파일로 열어도)
   if (t) setTimeout(() => t.scrollIntoView(), 0);
 }
 
