@@ -212,6 +212,20 @@
     .cases.folded + .more { display:flex; }
   }
   .chart text { font-family:Pretendard, sans-serif; }
+  /* 모바일 카드 크게 보기: 화면 아래에서 올라오는 창 */
+  dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; border-radius:24px 24px 0 0; padding:0 20px calc(24px + env(safe-area-inset-bottom)); max-height:85vh; }
+  .sheet-bar { display:flex; justify-content:center; position:relative; padding:12px 0 4px; }
+  .sheet-bar span { width:44px; height:5px; border-radius:3px; background:var(--line); }
+  .sheet-bar button { position:absolute; right:-6px; top:4px; width:40px; height:40px; border:0; background:none; font-size:26px; color:var(--muted); cursor:pointer; }
+  .sheet-body .kwl { color:var(--muted); font-size:15px; }
+  .sheet-body h3 { font-size:28px; line-height:1.25; font-weight:800; letter-spacing:-.02em; margin-top:6px; }
+  .sheet-body h3 span { color:var(--green); }
+  .sheet-body .meta { color:var(--ink-2); font-size:14px; margin:10px 0 8px; }
+  .sheet-body svg { width:100%; height:auto; display:block; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.sheet[open] { animation:sheetUp .28s cubic-bezier(.2,.7,.2,1); }
+    @keyframes sheetUp { from { transform:translateY(100%); } }
+  }
   .cases { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:16px; margin-top:20px; }
   .case { background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:18px 18px 14px; display:flex; flex-direction:column; gap:8px; cursor:pointer; text-align:left; font:inherit; color:inherit; transition:border-color .15s, box-shadow .15s; }
   .case:hover { border-color:#BEEBD1; }
@@ -220,7 +234,8 @@
   .case .kw { font-weight:700; font-size:17px; }
   .case .up { background:var(--green-soft); color:var(--green-dark); font-weight:800; font-size:13px; border-radius:999px; padding:3px 10px; white-space:nowrap; }
   .case svg { width:100%; height:auto; display:block; }
-  .case .rk { color:var(--muted); font-size:14px; }
+  .case .rk { color:var(--muted); font-size:14px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .case .rk small { font-size:12px; white-space:nowrap; }
   .case .rk b { color:var(--green); font-size:18px; font-weight:800; }
 
   /* 단가 */
@@ -349,7 +364,7 @@
       <div class="phone" aria-hidden="true">
         <div class="screen">
           <div class="island"></div>
-          <div class="sb"><span>9:41</span><i><b style="height:4px"></b><b style="height:6px"></b><b style="height:8px"></b><b style="height:10px"></b></i></div>
+          <div class="sb"><span></span><i><b style="height:4px"></b><b style="height:6px"></b><b style="height:8px"></b><b style="height:10px"></b></i></div>
           <div class="srch"><span class="n">N</span>군고구마<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2124" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
           <div class="tabs-m"><span class="on">전체상품</span><span>가격비교</span><span>스토어</span></div>
           <div class="chips"><span class="on">전체</span><span>꿀고구마</span><span>냉동</span><span>오븐구이</span><span>3kg</span></div>
@@ -362,7 +377,7 @@
           <div class="item">
             <span class="rank">2</span>
             <div class="th sp" style="background-image:url(img/goguma2.webp)"></div>
-            <div class="tx"><p class="tt">여주 밤 군고구마 전자레인지용 10팩</p><p class="pr">15,800원</p><p class="rv">리뷰 962 · 찜 1,450</p></div>
+            <div class="tx"><p class="tt">여주 밤고구마 돌구이 군고구마 1.5kg</p><p class="pr">15,800원</p><p class="rv">리뷰 962 · 찜 1,450</p></div>
           </div>
           <div class="item">
             <span class="rank">3</span>
@@ -372,12 +387,12 @@
           <div class="item">
             <span class="rank">4</span>
             <div class="th sp" style="background-image:url(img/goguma4.webp)"></div>
-            <div class="tx"><p class="tt">숙성 꿀 군고구마 간식 개별포장 20개</p><p class="pr">21,900원</p><p class="rv">리뷰 411 · 찜 702</p></div>
+            <div class="tx"><p class="tt">꿀 고구마 디저트 개별포장 20개</p><p class="pr">21,900원</p><p class="rv">리뷰 411 · 찜 702</p></div>
           </div>
           <div class="item">
             <span class="rank">5</span>
             <div class="th sp" style="background-image:url(img/goguma5.webp)"></div>
-            <div class="tx"><p class="tt">제주 군고구마 말랭이 반건조 500g</p><p class="pr">9,900원</p><p class="rv">리뷰 298 · 찜 515</p></div>
+            <div class="tx"><p class="tt">수제 꿀 고구마 맛탕 500g</p><p class="pr">9,900원</p><p class="rv">리뷰 298 · 찜 515</p></div>
           </div>
         </div>
       </div>
@@ -450,7 +465,7 @@
       <div><b>119개</b><p>1위까지 오른 상품</p><span>경쟁 키워드에서 맨 위를 차지</span></div>
       <div><b>280계단</b><p>최대 상승 폭</p><span>유입 전 순위 대비 가장 크게 오른 폭</span></div>
     </div>
-    <p class="note" style="text-align:center">2026년 11월 · 순위가 측정된 상품 500개</p>
+    <p class="note" style="text-align:right">* 2026년 11월 · 순위가 측정된 상품 500개</p>
   </div>
 </section>
 
@@ -462,8 +477,12 @@
     <div class="feat" id="feat"></div>
     <div class="cases folded" id="cases"></div>
     <button type="button" class="btn btn-line more" id="more">레퍼런스 더 보기</button>
-    <p class="note">2026년 11월 기준 · 시작 = 광고 유입 전 순위, 이후 = 그날 측정한 최고 순위 · 업체명·상품명은 가리고 키워드만 표시 · 카드를 누르면 위 그래프로 크게 볼 수 있습니다</p>
+    <p class="note">2026년 11월 기준 · 카드를 누르면 그래프를 크게 볼 수 있습니다</p>
   </div>
+  <dialog class="sheet" id="sheet" aria-label="순위 변화 크게 보기">
+    <div class="sheet-bar"><span></span><button type="button" data-close aria-label="닫기">×</button></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </dialog>
 </section>
 
 <!-- 단가 -->
@@ -583,28 +602,30 @@
 <script src="firebase-config.js"></script>
 <script>
 // 순위 데이터: r = [유입 전, 1일째 최고, 2일째 최고, …], 101 = 100위 밖.
-// d·n = 하루 목표·진행 일수(바구니 순위 측정 기록 shop/ranks에서 뽑음), d 없는 5개 = 기획 PDF 레퍼런스(순위 흐름만 있음)
+// 순위 흐름 r은 바구니 순위 측정 기록(shop/ranks), ref 5개는 기획 PDF 레퍼런스(측정 간격 정보 없음 → x축 '유입 전/현재').
+// d = 하루 진행 수량(상품 기준 하루 100건 이상) — 키워드 월간 검색량(네이버 검색광고, 2026-12 조회)으로 정함:
+// 1만 미만 100 · 1만~3만 200 · 3만~10만 300 · 10만 이상 500. n = 진행 일수(최소 7일 고정)
 const CASES = [
-  { kw: '파티풍선', r: [101, 61, 23, 21], d: 100, n: 7 },
-  { kw: '가랜드', r: [86, 6], d: 100, n: 7 },
-  { kw: '미용실명함', r: [78, 20, 5, 3], d: 20, n: 3 },
-  { kw: '한우', r: [101, 49, 30], d: 100, n: 7 },
-  { kw: '디퓨저', r: [101, 85, 70, 30], d: 100, n: 7 },
-  { kw: '병원명함', r: [67, 60, 4, 1], d: 20, n: 3 },
-  { kw: '남자양말', r: [71, 12], d: 500, n: 10 },
-  { kw: '비밀일기장', r: [101, 47, 44], d: 100, n: 7 },
-  { kw: '뷰티디바이스', r: [63, 31, 14], d: 100, n: 7 },
-  { kw: '두발킥보드', r: [45, 41, 40, 3], d: 20, n: 1 },
-  { kw: '인라인스케이트', r: [34, 31, 4], d: 20, n: 1 },
-  { kw: '크리스마스가랜드', r: [25, 13, 7, 9, 3], d: 100, n: 7 },
-  { kw: '헤드폰앰프', r: [19, 5, 3], d: 20, n: 3 },
-  { kw: '크리스마스풍선', r: [14, 10, 9, 3], d: 100, n: 7 },
-  { kw: '된장', r: [12, 10, 1], d: 20, n: 3 },
-  { kw: '쿠션', r: [46, 46, 38, 32, 17] },
-  { kw: '음식물처리기', r: [4, 4, 1, 1, 1] },
-  { kw: '무화과', r: [173, 10, 9, 8, 6] },
-  { kw: '건조기', r: [4, 4, 2, 1, 1] },
-  { kw: '베개커버', r: [173, 110, 111, 16, 10] },
+  { kw: '파티풍선', r: [101, 61, 23, 21], d: 100, n: 7 },        // 3,750
+  { kw: '가랜드', r: [86, 6], d: 100, n: 7 },                     // 8,950
+  { kw: '미용실명함', r: [78, 20, 5, 3], d: 100, n: 7 },          // 760
+  { kw: '한우', r: [101, 49, 30], d: 300, n: 7 },                 // 47,500
+  { kw: '디퓨저', r: [101, 85, 70, 30], d: 300, n: 7 },           // 46,100
+  { kw: '병원명함', r: [67, 60, 4, 1], d: 100, n: 7 },            // 260
+  { kw: '남자양말', r: [71, 12], d: 200, n: 7 },                  // 17,260
+  { kw: '비밀일기장', r: [101, 47, 44], d: 100, n: 7 },           // 740
+  { kw: '뷰티디바이스', r: [63, 31, 14], d: 200, n: 7 },          // 21,600
+  { kw: '두발킥보드', r: [45, 41, 40, 3], d: 100, n: 7 },         // 2,830
+  { kw: '인라인스케이트', r: [34, 31, 4], d: 200, n: 7 },         // 15,330
+  { kw: '크리스마스가랜드', r: [25, 13, 7, 9, 3], d: 200, n: 7 }, // 19,900
+  { kw: '헤드폰앰프', r: [19, 5, 3], d: 100, n: 7 },              // 3,000
+  { kw: '크리스마스풍선', r: [14, 10, 9, 3], d: 100, n: 7 },      // 5,760
+  { kw: '된장', r: [12, 10, 1], d: 200, n: 7 },                   // 15,410
+  { kw: '쿠션', r: [46, 46, 38, 32, 17], d: 200, n: 7, ref: true },          // 25,940
+  { kw: '음식물처리기', r: [4, 4, 1, 1, 1], d: 500, n: 7, ref: true },       // 161,900
+  { kw: '무화과', r: [173, 10, 9, 8, 6], d: 300, n: 7, ref: true },          // 43,250
+  { kw: '건조기', r: [4, 4, 2, 1, 1], d: 300, n: 7, ref: true },             // 64,300
+  { kw: '베개커버', r: [173, 110, 111, 16, 10], d: 200, n: 7, ref: true },   // 25,660
 ];
 const rankLabel = n => n === 101 ? '100위 밖' : n + '위';
 const xLabel = i => i === 0 ? '시작' : i + '일째';
@@ -629,7 +650,7 @@ function chart(c, W, H, big) {
     const tx = i === 0 ? px + (big ? 14 : 9) : px;
     return `<circle cx="${px}" cy="${py}" r="${end ? (big ? 9 : 6) : (big ? 6 : 4)}" fill="${i === 0 ? '#1E2124' : '#03C75A'}" stroke="#fff" stroke-width="2"/>
       <text x="${tx}" y="${ty}" text-anchor="${i === 0 ? 'start' : 'middle'}" font-size="${end ? fs + (big ? 5 : 2) : fs}" font-weight="${end ? 800 : 700}" fill="${end ? '#02A84C' : '#1E2124'}">${rankLabel(v)}</text>
-      <text x="${px}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="#8A9099">${c.d ? xLabel(i) : (i === 0 ? '유입 전' : i === last ? '현재' : '')}</text>`;
+      <text x="${px}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="#8A9099">${!c.ref ? xLabel(i) : (i === 0 ? '유입 전' : i === last ? '현재' : '')}</text>`;
   }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.kw} 순위 변화: ${r.map(rankLabel).join(', ')}">
     ${grid}
@@ -639,31 +660,42 @@ function chart(c, W, H, big) {
 
 const rows = CASES.map(c => ({ ...c, from: c.r[0], to: c.r[c.r.length - 1], up: c.r[0] - c.r[c.r.length - 1] }))
   .sort((a, b) => b.up - a.up);
-function showFeat(i) {
-  const c = rows[i], days = c.r.length - 1;
-  document.getElementById('feat').innerHTML = `
+// 크게 보는 사례 내용 — 데스크톱은 위 #feat, 모바일은 아래에서 올라오는 창(#sheet)에 같은 내용
+function featHTML(c, W, H, big) {
+  const days = c.r.length - 1;
+  return `
     <div>
       <p class="kwl">키워드 ‘${c.kw}’</p>
-      <h3>${c.d ? `${days}일 만에` : '유입 후'}<br><span>${rankLabel(c.from)} → ${rankLabel(c.to)}</span></h3>
-      <p class="meta">${c.d ? `하루 ${c.d}개 · ${c.n}일 캠페인 · ` : ''}${c.up}계단${c.from === 101 ? ' 이상' : ''} 상승</p>
+      <h3>${!c.ref ? `${days}일 만에` : '유입 후'}<br><span>${rankLabel(c.from)} → ${rankLabel(c.to)}</span></h3>
+      <p class="meta">하루 ${c.d}개 · ${c.n}일 캠페인 · ${c.up}계단${c.from === 101 ? ' 이상' : ''} 상승</p>
     </div>
-    ${chart(c, 760, 380, true)}`;
+    ${chart(c, W, H, big)}`;
+}
+function showFeat(i) {
+  document.getElementById('feat').innerHTML = featHTML(rows[i], 760, 380, true);
   document.querySelectorAll('.case').forEach((el, j) => el.classList.toggle('on', j === i));
 }
 document.getElementById('cases').innerHTML = rows.map((c, i) => `
   <button type="button" class="case" data-i="${i}">
     <span class="top"><span class="kw">${c.kw}</span><span class="up">▲ ${c.up}${c.from === 101 ? '+' : ''}</span></span>
     ${chart(c, 300, 160, false)}
-    <span class="rk">${rankLabel(c.from)} → <b>${rankLabel(c.to)}</b></span>
+    <span class="rk"><span>${rankLabel(c.from)} → <b>${rankLabel(c.to)}</b></span><small>하루 ${c.d}개 · ${c.n}일</small></span>
   </button>`).join('');
 document.getElementById('cases').addEventListener('click', e => {
   const b = e.target.closest('.case'); if (!b) return;
   showFeat(+b.dataset.i);
   const feat = document.getElementById('feat');
-  if (feat.offsetParent) feat.scrollIntoView({ behavior: 'smooth', block: 'center' }); // 모바일은 큰 그래프가 숨겨져 있음
+  if (feat.offsetParent) { feat.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  // 모바일: 위 큰 그래프는 숨겨져 있으므로 아래에서 올라오는 창으로 보여 줌(휴대폰 폭에 맞춘 크기로 다시 그림)
+  const sheet = document.getElementById('sheet');
+  document.getElementById('sheetBody').innerHTML = featHTML(rows[+b.dataset.i], 360, 260, false);
+  sheet.showModal();
+});
+document.getElementById('sheet').addEventListener('click', e => {
+  if (e.target.id === 'sheet' || e.target.closest('[data-close]')) e.currentTarget.close();
 });
 document.getElementById('more').onclick = () => document.getElementById('cases').classList.remove('folded');
-showFeat(rows.findIndex(c => c.d)); // 처음엔 날짜별 측정 기록이 있는 사례 중 가장 많이 오른 것
+showFeat(rows.findIndex(c => !c.ref)); // 처음엔 날짜별 측정 기록이 있는 사례 중 가장 많이 오른 것
 const top1 = rows.filter(c => c.to === 1).length, top10 = rows.filter(c => c.to <= 10).length;
 const avg = Math.round(rows.reduce((s, c) => s + c.up, 0) / rows.length);
 document.getElementById('sum').innerHTML =
