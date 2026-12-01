@@ -313,7 +313,7 @@
   @media (max-width:860px) { .contact { grid-template-columns:1fr; padding:32px 20px; } .form { padding:22px; } }
 
   /* 이벤트 팝업 */
-  dialog { border:0; padding:0; border-radius:24px; width:min(480px, calc(100% - 32px)); box-shadow:0 24px 60px rgba(0,0,0,.35); overflow:hidden; }
+  dialog { border:0; padding:0; border-radius:24px; width:min(440px, calc(100% - 32px)); max-height:calc(100vh - 32px); box-shadow:0 24px 60px rgba(0,0,0,.35); overflow:auto; }
   dialog::backdrop { background:rgba(8,14,10,.65); }
   .ev-top { position:relative; background:#0B1D14; }
   .ev-top img { display:block; width:100%; height:auto; }
@@ -325,7 +325,7 @@
   .ev-list li { display:flex; gap:12px; }
   .ev-list span { flex:none; width:36px; color:var(--muted); }
   .ev-list b { color:var(--ink); font-weight:700; }
-  .dday { font-style:normal; margin-left:6px; font-size:12px; font-weight:800; color:#fff; background:var(--red); border-radius:999px; padding:2px 8px; vertical-align:1px; }
+  .dday { display:inline-block; white-space:nowrap; font-style:normal; margin-left:6px; font-size:12px; font-weight:800; color:#fff; background:var(--red); border-radius:999px; padding:2px 8px; vertical-align:1px; }
   .ev-act { padding:20px 30px 26px; display:grid; gap:10px; }
   .ev-act .btn { width:100%; }
   .ev-skip { background:none; border:0; color:var(--muted); font:inherit; font-size:14px; cursor:pointer; }
@@ -587,7 +587,7 @@
 <!-- 이벤트 팝업 -->
 <dialog id="event" aria-labelledby="evTitle">
   <div class="ev-top">
-    <img src="img/event-2x.webp" width="1200" height="630" alt="첫 접수 이벤트 — 같은 가격에 유입은 2배로, 700유입에서 1,400유입">
+    <img src="img/event-banner.webp" width="840" height="840" alt="첫 접수 EVENT 2배 — 같은 가격에 유입은 2배로, 700유입에서 1,400유입">
     <button class="ev-x" type="button" data-close aria-label="닫기">×</button>
   </div>
   <div class="ev-body">
