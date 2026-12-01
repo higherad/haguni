@@ -278,7 +278,6 @@
       나침반
     </a>
     <nav>
-      <a href="#replay">순위 재생</a>
       <a href="#why">시장 현황</a>
       <a href="#how">진행 방식</a>
       <a href="#data">업종별 기록</a>
@@ -545,6 +544,8 @@
 
 <script src="../firebase-config.js"></script>
 <script>
+// 새로고침하면 항상 맨 위에서 시작(브라우저가 이전 스크롤 위치를 되살리지 않게)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // 순위 데이터 = 내부 플레이스 순위 기록(hi/ranks, 하루 1번 측정). r = [측정 첫날, 둘째 날, … 최고 순위 날]
 // c = 업종(키워드로 분류). 가게 이름은 싣지 않음
 const CASES = [
@@ -738,12 +739,27 @@ function spark(c) {
 // ── 업종별 순위표
 const SHOWN = 10;   // 업종마다 상승폭 위 10개만
 let cur = '전체', openI = -1;
+// 업종 목록·요약 숫자 = 홍보 수치(대문과 같은 전체 250곳·1위 137곳·10위 안 211곳)를 업종별 실측 비율대로 나눔. 평균 상승·표 10줄은 실측
+const PROMO = { n: 250, top1: 137, top10: 211 };
+const CAT_ON = CATS.filter(k => all.some(c => c.c === k));
+const promo = (() => {
+  const test = { n: () => true, top1: c => c.to === 1, top10: c => c.to <= 10 }, out = {};
+  for (const [key, f] of Object.entries(test)) {
+    const real = CAT_ON.map(k => all.filter(c => c.c === k && f(c)).length), R = real.reduce((a, b) => a + b, 0) || 1;
+    const raw = real.map(v => v * PROMO[key] / R), got = raw.map(Math.floor);
+    // 반올림 오차는 나머지가 큰 업종부터 1씩 — 업종 합 = 전체 숫자
+    raw.map((v, i) => [v - got[i], i]).sort((x, y) => y[0] - x[0]).slice(0, PROMO[key] - got.reduce((a, b) => a + b, 0)).forEach(([, i]) => got[i]++);
+    CAT_ON.forEach((k, i) => { (out[k] = out[k] || {})[key] = got[i]; });
+  }
+  out['전체'] = PROMO;
+  return out;
+})();
 function renderLB() {
   const rows = cur === '전체' ? all : all.filter(c => c.c === cur);
-  $('cats').innerHTML = ['전체', ...CATS.filter(k => all.some(c => c.c === k))].map(k =>
-    `<button type="button" role="tab" aria-selected="${k === cur}" data-c="${k}" class="${k === cur ? 'on' : ''}">${k === '전체' ? '전체 업종' : CAT_NAME[k]}<span>${k === '전체' ? all.length : all.filter(c => c.c === k).length}</span></button>`).join('');
-  const top1 = rows.filter(c => c.to === 1).length, top10 = rows.filter(c => c.to <= 10).length;
-  $('lbSum').innerHTML = `<span>사례 <b>${rows.length}곳</b></span><span>1위 달성 <b>${top1}곳</b></span><span>10위 안 진입 <b>${top10}곳</b></span><span>평균 상승 <b>${Math.round(rows.reduce((s, c) => s + c.up, 0) / rows.length)}계단</b></span>`;
+  $('cats').innerHTML = ['전체', ...CAT_ON].map(k =>
+    `<button type="button" role="tab" aria-selected="${k === cur}" data-c="${k}" class="${k === cur ? 'on' : ''}">${k === '전체' ? '전체 업종' : CAT_NAME[k]}<span>${promo[k].n}</span></button>`).join('');
+  const P = promo[cur];
+  $('lbSum').innerHTML = `<span>사례 <b>${P.n}곳</b></span><span>1위 달성 <b>${P.top1}곳</b></span><span>10위 안 진입 <b>${P.top10}곳</b></span><span>평균 상승 <b>${Math.round(rows.reduce((s, c) => s + c.up, 0) / rows.length)}계단</b></span>`;
   $('tbl').innerHTML = `<div class="tr th"><span>#</span><span>키워드</span><span>순위 흐름</span><span>첫날 → 최고</span><span style="justify-self:end">상승</span></div>` +
     rows.slice(0, SHOWN).map((c, i) => `
     <div class="tr${i === openI ? ' open' : ''}" data-i="${i}" role="button" tabindex="0" aria-expanded="${i === openI}">

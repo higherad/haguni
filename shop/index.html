@@ -627,6 +627,8 @@
 
 <script src="../firebase-config.js"></script>
 <script>
+// 새로고침하면 항상 맨 위에서 시작(브라우저가 이전 스크롤 위치를 되살리지 않게)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // 순위 데이터: r = [유입 전, 1일째 최고, 2일째 최고, …], 101 = 100위 밖.
 // 순위 흐름 r은 바구니 순위 측정 기록(shop/ranks), ref 5개는 기획 PDF 레퍼런스(측정 간격 정보 없음 → x축 '유입 전/현재').
 // d = 하루 진행 수량(상품 기준 하루 100건 이상) — 키워드 월간 검색량(네이버 검색광고, 2026-12 조회)으로 정함:
