@@ -45,7 +45,9 @@
   tr.new td { background:#FBFFFC; }
   td.time { color:var(--muted); font-size:13px; }
   td.name { font-weight:700; }
-  td.msg { white-space:pre-wrap; color:var(--ink-2); }
+  /* 선택 동의 표시 — 광고 수신 동의한 사람에게만 홍보 연락 가능 */
+  .cs { display:inline-block; margin:4px 4px 0 0; font-size:11px; font-weight:700; color:var(--ink-2); background:#F0F2F4; border-radius:999px; padding:1px 8px; }
+  .cs.ad { color:var(--green-dark); background:var(--green-soft); }  td.msg { white-space:pre-wrap; color:var(--ink-2); }
   a.tel { color:var(--ink); font-weight:600; text-decoration:none; border-bottom:1px dashed var(--muted); }
   select { height:34px; border-radius:8px; border:1px solid var(--line); padding:0 8px; font-weight:700; }
   select.s-new { background:var(--green-soft); color:var(--green-dark); border-color:#BEEBD1; }
@@ -153,7 +155,7 @@ function render() {
     const st = r.status || '새 문의', cls = (STATUS.find(s => s[0] === st) || STATUS[0])[1];
     return `<tr class="${st === '새 문의' ? 'new' : ''}" data-id="${esc(r.id)}">
       <td class="time">${fmt(r.ts)}</td>
-      <td class="name">${esc(r.name)}</td>
+      <td class="name">${esc(r.name)}${r.ad ? '<span class="cs ad">광고 수신</span>' : ''}${r.third ? '<span class="cs">제3자 제공</span>' : ''}</td>
       <td><a class="tel" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a></td>
       <td class="msg">${esc(r.message) || '<span style="color:#8A9099">-</span>'}</td>
       <td><select class="${cls}" data-act="status">${STATUS.map(s => `<option ${s[0] === st ? 'selected' : ''}>${s[0]}</option>`).join('')}</select></td>
