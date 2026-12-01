@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네이버 플레이스 순위 광고 | 나침반</title>
+<meta name="description" content="실유저가 지역 키워드로 우리 가게를 찾아 들어와 네이버 플레이스(지도) 순위를 높이는 광고. 업종별 실제 순위 기록 공개.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="나침반 | 손님이 찾는 길 끝에, 우리 가게">
+<meta property="og:description" content="실유저 유입으로 네이버 플레이스 순위 상승 · 매일 기록한 업종별 순위 공개">
+<meta property="og:url" content="http://haguni.kro.kr/place">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 나침반 = 바구니(어두운 초록·좌우 분할 대문·카드 그리드)와 구성부터 다르게:
+     가운데 정렬 대문 + 네이버 지도 웹 화면 / 순위 재생 / 표 형식 순위표 / 좌우 분할 문의. 색 = 종이색 + 남색 + 나침반 바늘 주황 */
+  :root {
+    --paper:#F6F3ED; --paper-2:#ECE6DA; --card:#FFFFFF;
+    --ink:#14203A; --ink-2:#4A536B; --muted:#8B8FA0; --line:#E2DBCD;
+    --pin:#FF5B3A; --pin-dark:#E0441F; --pin-soft:#FFE7DF;
+    --nv:#03C75A; --nv-dark:#00A84E;   /* 네이버 지도 화면 안에서만 */
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:96px; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:Pretendard, "Malgun Gothic", sans-serif; font-size:17px; line-height:1.6; word-break:keep-all; }
+  a { color:inherit; text-decoration:none; }
+  h1, h2, h3, p { margin:0; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+  section { padding:128px 0; }
+  .kicker { font-size:15px; font-weight:800; color:var(--pin); }
+  h2 { margin-top:12px; font-size:clamp(30px, 4.2vw, 50px); line-height:1.22; font-weight:900; letter-spacing:-.04em; }
+  .sub { color:var(--ink-2); margin-top:18px; font-size:18px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:56px; padding:0 30px; border-radius:16px; font-weight:800; font-size:16px; border:0; cursor:pointer; font-family:inherit; transition:background .15s, transform .15s; }
+  .btn:active { transform:translateY(1px); }
+  .btn-pin { background:var(--pin); color:#fff; } .btn-pin:hover { background:var(--pin-dark); }
+  .btn-ink { background:var(--ink); color:#fff; } .btn-ink:hover { background:#22304F; }
+  .btn-soft { background:var(--card); color:var(--ink); border:1.5px solid var(--line); } .btn-soft:hover { border-color:var(--ink); }
+  .btn-kakao { background:#FEE500; color:#191919; }
+  .note { color:var(--muted); font-size:14px; margin-top:16px; }
+
+  /* 상단 = 떠 있는 둥근 메뉴 막대 */
+  header { position:fixed; top:16px; left:0; right:0; z-index:30; pointer-events:none; }
+  .bar { pointer-events:auto; max-width:1112px; margin:0 auto; height:60px; display:flex; align-items:center; gap:24px; padding:0 10px 0 20px; background:rgba(255,255,255,.86); backdrop-filter:blur(14px); border:1px solid rgba(20,32,58,.08); border-radius:20px; box-shadow:0 8px 30px rgba(20,32,58,.08); }
+  @media (max-width:1160px) { .bar { margin:0 16px; } }
+  .logo { display:flex; align-items:center; gap:9px; font-weight:900; font-size:20px; letter-spacing:-.04em; }
+  .logo svg { width:30px; height:30px; flex:none; }
+  nav { display:flex; gap:26px; font-size:15px; font-weight:600; color:var(--ink-2); margin-left:auto; }
+  nav a:hover { color:var(--ink); }
+  .bar .btn { height:42px; padding:0 18px; font-size:14px; border-radius:12px; }
+  @media (max-width:900px) { nav { display:none; } .bar .btn { margin-left:auto; } }
+
+  /* 대문: 가운데 큰 카피 → 아래 넓은 네이버 지도 웹 화면 */
+  .hero { padding:156px 0 0; text-align:center; overflow:hidden; background:linear-gradient(180deg, var(--paper) 0%, var(--paper) 62%, var(--ink) 62%); }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:var(--ink-2); }
+  .eyebrow i { width:8px; height:8px; border-radius:50%; background:var(--pin); box-shadow:0 0 0 4px var(--pin-soft); }
+  .hero h1 { margin-top:22px; font-size:clamp(42px, 6.4vw, 88px); line-height:1.08; font-weight:900; letter-spacing:-.055em; }
+  .hero h1 em { font-style:normal; color:var(--pin); }
+  .hero .lead { margin:24px auto 0; max-width:620px; font-size:clamp(17px, 1.5vw, 20px); color:var(--ink-2); }
+  .hero-cta { display:flex; gap:12px; justify-content:center; margin-top:34px; flex-wrap:wrap; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); max-width:1112px; margin:0 auto; padding:44px 0 96px; color:#fff; text-align:left; }
+  .stats div { padding:0 28px; border-left:1px solid rgba(255,255,255,.16); }
+  .stats div:first-child { border-left:0; padding-left:0; }
+  .stats b { display:block; font-size:clamp(36px, 4.4vw, 60px); font-weight:900; letter-spacing:-.04em; line-height:1.05; }
+  .stats b span { font-size:.45em; margin-left:4px; color:#FF9A80; }
+  .stats small { display:block; margin-top:8px; color:#AEB6CC; font-size:15px; }
+  @media (max-width:640px) { .stats { grid-template-columns:1fr; gap:22px; padding:36px 24px 72px; } .stats div { border-left:0; padding:0 0 22px; border-bottom:1px solid rgba(255,255,255,.14); } .stats div:last-child { border-bottom:0; padding-bottom:0; } }
+
+  /* 네이버 지도(웹) 화면: 왼쪽 아이콘 줄 + 검색 결과 목록 + 지도 */
+  .nmap { position:relative; max-width:1112px; margin:56px auto 0; height:600px; display:grid; grid-template-columns:64px 372px minmax(0,1fr); background:#fff; border-radius:20px; overflow:hidden; text-align:left; box-shadow:0 40px 80px rgba(20,32,58,.22), 0 0 0 1px rgba(20,32,58,.06); font-size:13px; color:#222; }
+  .rail { background:#fff; border-right:1px solid #EBEBEB; display:flex; flex-direction:column; align-items:center; gap:18px; padding-top:16px; }
+  .rail .nlogo { width:36px; height:36px; border-radius:10px; background:var(--nv); color:#fff; font-weight:900; font-size:18px; display:grid; place-items:center; }
+  .rail span { display:grid; justify-items:center; gap:3px; font-size:11px; color:#666; }
+  .rail span.on { color:var(--nv-dark); font-weight:700; }
+  .rail svg { width:22px; height:22px; }
+  .panel { border-right:1px solid #EBEBEB; display:flex; flex-direction:column; min-width:0; }
+  .sbox { margin:14px 14px 10px; height:46px; border:2px solid var(--nv); border-radius:6px; display:flex; align-items:center; gap:8px; padding:0 12px; font-size:15px; font-weight:600; }
+  .sbox .x { margin-left:auto; width:18px; height:18px; border-radius:50%; background:#C9C9C9; color:#fff; font-size:12px; display:grid; place-items:center; }
+  .nchips { display:flex; gap:6px; padding:0 14px 12px; border-bottom:1px solid #EBEBEB; white-space:nowrap; overflow:hidden; }
+  .nchips span { border:1px solid #DADADA; border-radius:16px; padding:4px 10px; font-size:12px; color:#444; }
+  .nchips span.on { border-color:var(--nv); color:var(--nv-dark); font-weight:700; }
+  .plist { overflow:hidden; flex:1; }
+  .pitem { position:relative; padding:14px 16px 14px; border-bottom:1px solid #F0F0F0; }
+  .pitem .h { display:flex; align-items:baseline; gap:6px; padding-right:28px; }
+  .pitem .h b { font-size:15.5px; color:#0068C3; font-weight:700; }
+  .pitem .h small { color:#8F8F8F; font-size:12px; }
+  .pitem .i { margin-top:4px; color:#555; font-size:12.5px; }
+  .pitem .i em { font-style:normal; color:var(--nv-dark); font-weight:700; }
+  .pitem .i .st { color:#F2A20C; }
+  .pitem .ph { display:flex; gap:3px; margin-top:9px; }
+  .pitem .ph i { width:100px; height:76px; background:#EEE center / cover; }
+  .pitem .ph i:first-child { border-radius:6px 0 0 6px; } .pitem .ph i:last-child { border-radius:0 6px 6px 0; }
+  .pitem .sv { position:absolute; right:14px; top:14px; width:20px; height:20px; color:#9A9A9A; }
+  .pitem.me { background:#FFF8F5; box-shadow:inset 3px 0 0 var(--pin); }
+  .pitem .rk { position:absolute; right:42px; top:13px; font-size:11px; font-weight:800; color:var(--pin-dark); background:var(--pin-soft); border-radius:999px; padding:2px 8px; }
+  .mapv { position:relative; background:#EFEDE8; overflow:hidden; }
+  .mapv > svg { position:absolute; inset:0; width:100%; height:100%; }
+  .mk { position:absolute; transform:translate(-50%, -100%); display:grid; justify-items:center; }
+  .mk i { width:26px; height:32px; background:var(--nv); clip-path:path("M13 0C5.8 0 0 5.6 0 12.6 0 22 13 32 13 32S26 22 26 12.6C26 5.6 20.2 0 13 0Z"); display:grid; place-items:center; color:#fff; font-size:11px; font-weight:800; font-style:normal; padding-bottom:6px; }
+  .mk span { margin-top:2px; font-size:12px; font-weight:700; color:#333; text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space:nowrap; }
+  .mk.me i { width:38px; height:46px; background:var(--pin); font-size:16px; clip-path:path("M19 0C8.5 0 0 8.2 0 18.4 0 32 19 46 19 46S38 32 38 18.4C38 8.2 29.5 0 19 0Z"); }
+  .mk.me span { font-size:13.5px; color:#111; }
+  .mctl { position:absolute; right:14px; top:14px; display:grid; gap:6px; }
+  .mctl span { width:34px; height:34px; background:#fff; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.2); display:grid; place-items:center; font-size:18px; color:#555; }
+  .tag { position:absolute; left:calc(48% + 30px); top:calc(40% - 118px); background:var(--ink); color:#fff; border-radius:14px; padding:10px 14px; font-size:13px; box-shadow:0 14px 30px rgba(20,32,58,.35); text-align:left; }
+  .tag b { display:block; font-size:20px; line-height:1.25; } .tag b span { color:#FF9A80; }
+  .tag::after { content:""; position:absolute; left:-5px; bottom:22px; width:12px; height:12px; background:var(--ink); transform:rotate(45deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .wrap > * { animation:up .7s cubic-bezier(.2,.7,.2,1) backwards; }
+    .hero .wrap > :nth-child(2) { animation-delay:.06s; } .hero .wrap > :nth-child(3) { animation-delay:.12s; } .hero .wrap > :nth-child(4) { animation-delay:.18s; }
+    .nmap { animation:up .9s cubic-bezier(.2,.7,.2,1) .2s backwards; }
+    .mk.me { animation:drop .7s cubic-bezier(.3,1.6,.5,1) .9s backwards; }
+    .tag { animation:up .6s ease-out 1.3s backwards; }
+    @keyframes up { from { opacity:0; transform:translateY(24px); } }
+    @keyframes drop { from { opacity:0; margin-top:-50px; } }
+  }
+  /* 모바일 = 네이버 지도 앱처럼 위 지도 + 아래 목록 */
+  @media (max-width:860px) {
+    .nmap { grid-template-columns:1fr; grid-template-rows:260px auto; height:auto; margin:44px 16px 0; }
+    .rail { display:none; }
+    .mapv { order:-1; }
+    .panel { border-right:0; }
+    .pitem .ph i { width:33%; height:64px; }
+    .plist .pitem:nth-child(n+4) { display:none; }
+    .tag { top:30px; left:auto; right:12px; margin:0; } .tag::after { display:none; } .mctl { display:none; }
+  }
+
+  /* 순위 재생: 실제 기록을 하루씩 돌려 보기 */
+  .replay { background:var(--card); }
+  .rp-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:64px; align-items:center; }
+  .rp-now { margin-top:40px; display:flex; align-items:flex-end; gap:22px; }
+  .rp-now .d { font-size:15px; font-weight:700; color:var(--muted); }
+  .rp-now .d b { display:block; font-size:32px; color:var(--ink); font-weight:900; }
+  .rp-now .r { font-size:clamp(64px, 8vw, 104px); font-weight:900; letter-spacing:-.05em; line-height:.9; color:var(--pin); font-variant-numeric:tabular-nums; }
+  .rp-now .r small { font-size:.36em; letter-spacing:0; margin-left:4px; color:var(--ink); }
+  .rp-ctl { display:flex; align-items:center; gap:14px; margin-top:28px; }
+  .rp-ctl button { width:52px; height:52px; border-radius:50%; border:0; background:var(--ink); color:#fff; cursor:pointer; display:grid; place-items:center; flex:none; }
+  .rp-ctl input { flex:1; accent-color:var(--pin); height:6px; }
+  .board { position:relative; background:var(--paper); border-radius:24px; padding:18px; }
+  .board-h { display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:var(--muted); padding:2px 6px 12px; }
+  .slots { position:relative; height:calc(6 * 62px + 26px); }
+  .slot { position:absolute; left:0; right:0; height:54px; display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--card); border-radius:14px; transition:transform .45s cubic-bezier(.3,.9,.3,1), opacity .3s; }
+  .slot .n { width:28px; font-weight:900; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .slot .nm { flex:1; font-weight:700; color:var(--ink-2); }
+  .slot .bar2 { width:90px; height:8px; border-radius:4px; background:var(--paper-2); }
+  .slot.me { background:var(--ink); color:#fff; z-index:2; box-shadow:0 14px 28px rgba(20,32,58,.25); }
+  .slot.me .n { color:#FF9A80; } .slot.me .nm { color:#fff; }
+  .slot.me .bar2 { background:var(--pin); }
+  .gap { position:absolute; left:16px; right:16px; top:calc(5 * 62px + 2px); text-align:center; color:var(--muted); font-weight:800; letter-spacing:.3em; }
+  @media (max-width:900px) { .rp-grid { grid-template-columns:1fr; gap:40px; } .slot .bar2 { display:none; } }
+
+  /* 시장 현황: 왼쪽 고정 제목 + 오른쪽 큰 숫자 줄 */
+  .why-grid { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:64px; }
+  .why-grid .stick { position:sticky; top:120px; align-self:start; }
+  .fact { padding:36px 0; border-top:1.5px solid var(--ink); }
+  .fact:first-child { padding-top:0; border-top:0; }
+  .fact b { display:block; font-size:clamp(44px, 6vw, 76px); font-weight:900; letter-spacing:-.05em; line-height:1; }
+  .fact b span { color:var(--pin); }
+  .fact p { margin-top:16px; color:var(--ink-2); font-size:18px; }
+  .fact .src { margin-top:12px; font-size:13px; color:var(--muted); }
+  .path { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+  .path span { background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:8px 16px; font-weight:700; font-size:15px; }
+  .path span.on { background:var(--pin); border-color:var(--pin); color:#fff; }
+  .path i { align-self:center; color:var(--muted); font-style:normal; }
+  @media (max-width:900px) { .why-grid { grid-template-columns:1fr; gap:40px; } .why-grid .stick { position:static; } }
+
+  /* 진행 방식: 큰 번호 줄 */
+  .how { background:var(--paper-2); }
+  .steps { margin-top:56px; display:grid; gap:0; }
+  .step { display:grid; grid-template-columns:140px minmax(0,1fr) minmax(0,1.2fr); gap:32px; align-items:baseline; padding:32px 0; border-top:1px solid #D6CDBB; }
+  .step:last-child { border-bottom:1px solid #D6CDBB; }
+  .step .no { font-size:64px; font-weight:900; letter-spacing:-.05em; line-height:1; color:transparent; -webkit-text-stroke:1.5px var(--ink); }
+  .step h3 { font-size:24px; font-weight:900; letter-spacing:-.02em; }
+  .step p { color:var(--ink-2); }
+  @media (max-width:820px) { .step { grid-template-columns:72px minmax(0,1fr); gap:6px 18px; } .step .no { font-size:44px; grid-row:span 2; } }
+
+  /* 업종별 순위표: 왼쪽 업종 목록 + 오른쪽 표(줄을 누르면 그 자리에서 그래프가 펼쳐짐) */
+  .lb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; margin-top:56px; align-items:start; }
+  .cats { position:sticky; top:110px; display:grid; gap:4px; }
+  .cats button { display:flex; justify-content:space-between; align-items:center; border:0; background:none; border-radius:12px; padding:12px 16px; font:inherit; font-size:16px; font-weight:700; color:var(--ink-2); cursor:pointer; text-align:left; }
+  .cats button span { font-size:13px; color:var(--muted); font-weight:600; }
+  .cats button:hover { background:var(--paper-2); }
+  .cats button.on { background:var(--ink); color:#fff; } .cats button.on span { color:#AEB6CC; }
+  .lb-sum { margin-top:18px; padding:18px 16px 0; border-top:1px solid var(--line); display:grid; gap:8px; font-size:14px; color:var(--muted); }
+  .lb-sum b { color:var(--ink); font-size:16px; float:right; }
+  .tbl { background:var(--card); border-radius:22px; border:1px solid var(--line); overflow:hidden; }
+  .tr { display:grid; grid-template-columns:44px minmax(0,1.2fr) 150px 140px 78px; gap:14px; align-items:center; padding:14px 22px; border-top:1px solid #F0EBE1; cursor:pointer; }
+  .tr:first-child { border-top:0; }
+  .th { cursor:default; font-size:13px; font-weight:700; color:var(--muted); background:#FBF9F5; padding:12px 22px; }
+  .tr:not(.th):hover { background:#FFFBF8; }
+  .tr .no { color:var(--muted); font-weight:800; font-variant-numeric:tabular-nums; }
+  .tr .kw b { display:block; font-weight:800; font-size:16px; } .tr .kw small { color:var(--muted); font-size:13px; }
+  .tr svg.sp { width:150px; height:36px; display:block; }
+  .tr .fromto { font-variant-numeric:tabular-nums; color:var(--muted); font-size:15px; } .tr .fromto b { color:var(--ink); font-size:18px; font-weight:900; }
+  .tr .upv { justify-self:end; font-weight:900; color:var(--pin-dark); background:var(--pin-soft); border-radius:999px; padding:3px 10px; font-size:14px; white-space:nowrap; }
+  .tr.open { background:#FFFBF8; }
+  .detail { padding:6px 22px 24px; background:#FFFBF8; border-top:0; }
+  .detail p { font-size:15px; color:var(--ink-2); margin:0 0 6px 4px; } .detail p b { color:var(--pin-dark); }
+  .detail svg { width:100%; height:auto; display:block; }
+  .chart text { font-family:Pretendard, sans-serif; }
+  .lb-more { display:flex; margin:18px auto 0; }
+  @media (max-width:960px) {
+    .lb { grid-template-columns:minmax(0,1fr); gap:18px; } .lb > div { min-width:0; }
+    .cats { position:static; display:flex; overflow-x:auto; margin:0 -24px; padding:0 24px 4px; scrollbar-width:none; }
+    .cats button { flex:none; border:1.5px solid var(--line); background:var(--card); border-radius:999px; padding:8px 16px; gap:6px; font-size:15px; }
+    .lb-sum { display:none; }
+    .tr { grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:14px 16px; }
+    .tr .no, .th { display:none; }
+    .tr svg.sp { width:100%; grid-column:1 / -1; order:3; }
+    .tr .fromto { order:4; } .tr .upv { order:2; }
+    .detail { padding:4px 12px 18px; }
+  }
+
+  /* 단가·주의사항·FAQ: 가운데 가격 + 아래 한 줄 목록 */
+  .price { background:var(--card); }
+  .price-box { margin:48px auto 0; max-width:760px; text-align:center; border:2px solid var(--ink); border-radius:28px; padding:44px 32px; }
+  .price-box small { font-weight:800; color:var(--muted); letter-spacing:.08em; }
+  .price-box h3 { margin-top:8px; font-size:24px; font-weight:900; }
+  .price-box .won { margin-top:18px; font-size:clamp(44px, 6vw, 64px); font-weight:900; letter-spacing:-.04em; color:var(--pin); line-height:1; }
+  .price-box .won small { font-size:16px; color:var(--muted); letter-spacing:0; margin-left:6px; }
+  .price-box .inc { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:24px; }
+  .price-box .inc span { background:var(--paper); border-radius:999px; padding:7px 14px; font-size:14px; font-weight:700; color:var(--ink-2); }
+  .rules { margin:72px auto 0; max-width:760px; }
+  .rules h3 { font-size:22px; font-weight:900; }
+  .rules ol { margin:18px 0 0; padding:0; list-style:none; counter-reset:r; }
+  .rules li { counter-increment:r; display:flex; gap:16px; padding:16px 0; border-top:1px solid var(--line); color:var(--ink-2); }
+  .rules li::before { content:counter(r, decimal-leading-zero); font-weight:900; color:var(--pin); flex:none; }
+  .rules li b { color:var(--ink); }
+  .faq { margin-top:56px; }
+  .faq details { border-top:1px solid var(--line); }
+  .faq details:last-child { border-bottom:1px solid var(--line); }
+  .faq summary { list-style:none; cursor:pointer; padding:20px 0; font-weight:800; font-size:17px; display:flex; justify-content:space-between; gap:16px; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"+"; color:var(--pin); font-size:24px; line-height:1; font-weight:500; }
+  .faq details[open] summary::after { content:"−"; }
+  .faq details p { padding:0 0 20px; color:var(--ink-2); }
+
+  /* 문의: 화면 가득 좌우 분할(왼쪽 남색 + 오른쪽 폼) */
+  .contact-sec { padding:0; display:grid; grid-template-columns:1fr 1fr; }
+  .c-left { background:var(--ink); color:#fff; padding:112px max(40px, calc((100vw - 1112px) / 2)) 112px max(24px, calc((100vw - 1112px) / 2)); }
+  .c-left .kicker { color:#FF9A80; }
+  .c-left .sub { color:#AEB6CC; }
+  .c-links { display:grid; gap:12px; margin-top:36px; max-width:400px; }
+  .c-item { display:flex; justify-content:space-between; align-items:center; gap:16px; border:1px solid rgba(255,255,255,.18); border-radius:16px; padding:16px 20px; }
+  .c-item span { color:#AEB6CC; font-size:14px; } .c-item b { font-size:17px; }
+  .c-right { background:var(--card); padding:112px max(24px, calc((100vw - 1112px) / 2)) 112px 64px; }
+  .form { display:grid; gap:14px; max-width:480px; }
+  .form label { font-size:14px; font-weight:700; color:var(--ink-2); display:grid; gap:6px; }
+  .form input[type=text], .form input[type=tel], .form textarea { width:100%; border:0; border-bottom:2px solid var(--line); border-radius:0; padding:12px 2px; font:inherit; font-size:17px; color:var(--ink); background:transparent; }
+  .form input:focus, .form textarea:focus { outline:0; border-bottom-color:var(--pin); }
+  .form textarea { min-height:88px; resize:vertical; }
+  .agrees { border-radius:14px; background:var(--paper); padding:8px 16px; margin-top:6px; }
+  .agree-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; }
+  .form .agree { display:flex; align-items:center; gap:8px; font-weight:500; font-size:14px; color:var(--ink-2); line-height:1.4; cursor:pointer; }
+  .form .agree b { color:var(--pin-dark); }
+  .form .agree input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--pin); }
+  .more-btn { flex:none; border:0; background:none; color:var(--muted); font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; padding:4px 0; }
+  .agree-doc { background:var(--card); border-radius:10px; padding:12px 14px; margin:0 0 8px; font-size:13px; color:var(--ink-2); line-height:1.6; }
+  .agree-doc b { display:inline-block; min-width:72px; color:var(--ink); }
+  .form .hp { position:absolute; left:-9999px; }
+  .form .msg { font-size:14px; min-height:20px; }
+  .form .msg.ok { color:#1E8A4C; font-weight:700; }
+  .form .msg.err { color:var(--pin-dark); }
+  @media (max-width:900px) { .contact-sec { grid-template-columns:1fr; } .c-left, .c-right { padding:80px 24px; } }
+
+  /* 모바일 아래 고정 상담 버튼(문의 칸이 보이면 숨김) */
+  .dock { display:none; }
+  @media (max-width:760px) {
+    .dock { display:flex; position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:40; gap:8px; transition:transform .25s, opacity .25s; }
+    .dock .btn { flex:1; height:52px; box-shadow:0 10px 24px rgba(20,32,58,.25); }
+    .dock.hide { transform:translateY(120%); opacity:0; }
+    body { padding-bottom:76px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="나침반">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#14203A"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#fff" stroke-opacity=".25"/><path d="M16 5l4 11h-8z" fill="#FF5B3A"/><path d="M16 27l-4-11h8z" fill="#fff"/><circle cx="16" cy="16" r="2" fill="#14203A" stroke="#fff" stroke-width="1"/></svg>
+      나침반
+    </a>
+    <nav>
+      <a href="#replay">순위 재생</a>
+      <a href="#why">시장 현황</a>
+      <a href="#how">진행 방식</a>
+      <a href="#data">업종별 기록</a>
+      <a href="#price">단가</a>
+    </nav>
+    <a class="btn btn-pin" href="#contact">무료 상담</a>
+  </div>
+</header>
+
+<!-- 메인 -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>네이버 플레이스 순위 광고</span>
+    <h1>손님이 찾는 길 끝에,<br><em>우리 가게</em>가 먼저</h1>
+    <p class="lead">‘신림 네일’, ‘마곡 맛집’처럼 손님이 검색하는 키워드로 실유저가 우리 가게를 찾아 들어옵니다. 순위는 매일 기록해 그대로 보여 드립니다.</p>
+    <div class="hero-cta">
+      <a class="btn btn-ink" href="#contact">무료 상담 신청</a>
+      <a class="btn btn-soft" href="#replay">실제 순위 변화 보기</a>
+    </div>
+  </div>
+
+  <div class="nmap" role="img" aria-label="네이버 지도에서 ‘신림 네일’을 검색하면 우리 가게가 1위로 나오는 화면">
+    <div class="rail" aria-hidden="true">
+      <span class="nlogo">N</span>
+      <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>검색</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18 18 4M18 4h-6M18 4v6"/></svg>길찾기</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>저장</span>
+    </div>
+    <div class="panel" aria-hidden="true">
+      <div class="sbox">신림 네일<span class="x">×</span></div>
+      <div class="nchips"><span class="on">관련도순</span><span>영업 중</span><span>예약</span><span>쿠폰</span><span>새로 오픈</span></div>
+      <div class="plist">
+        <div class="pitem me">
+          <div class="h"><b>우리 가게 네일</b><small>네일아트</small></div>
+          <span class="rk">▲ 84</span>
+          <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <p class="i"><em>영업 중</em> · 21:00에 영업 종료 · <span class="st">★</span> 4.92</p>
+          <p class="i">방문자 리뷰 1,284 · 블로그 리뷰 312</p>
+          <div class="ph"><i style="background-image:linear-gradient(135deg,#F6D3DD,#E39BB3)"></i><i style="background-image:linear-gradient(135deg,#FBE5D0,#EFB88C)"></i><i style="background-image:linear-gradient(135deg,#E2E6F7,#A9B5E6)"></i></div>
+        </div>
+        <div class="pitem">
+          <div class="h"><b>모노네일 신림점</b><small>네일아트</small></div>
+          <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <p class="i"><em>영업 중</em> · 20:00에 영업 종료 · <span class="st">★</span> 4.85</p>
+          <p class="i">방문자 리뷰 812 · 블로그 리뷰 140</p>
+        </div>
+        <div class="pitem">
+          <div class="h"><b>핑크밀 네일살롱</b><small>네일아트</small></div>
+          <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <p class="i"><em>영업 중</em> · 22:00에 영업 종료</p>
+          <p class="i">방문자 리뷰 655 · 블로그 리뷰 98</p>
+        </div>
+        <div class="pitem">
+          <div class="h"><b>봄날 네일&amp;래쉬</b><small>네일아트</small></div>
+          <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <p class="i">영업 전 · 11:00에 영업 시작</p>
+          <p class="i">방문자 리뷰 430 · 블로그 리뷰 61</p>
+        </div>
+      </div>
+    </div>
+    <div class="mapv" aria-hidden="true">
+      <svg viewBox="0 0 680 600" preserveAspectRatio="xMidYMid slice">
+        <rect width="680" height="600" fill="#EFEDE8"/>
+        <path d="M0 455C120 430 230 470 340 448S560 400 680 420V600H0z" fill="#C9DDF2"/>
+        <text x="420" y="500" font-size="14" fill="#7FA2C8" font-family="Pretendard" font-weight="600">도림천</text>
+        <rect x="470" y="40" width="190" height="150" rx="6" fill="#D5E8C9"/>
+        <text x="520" y="122" font-size="13" fill="#6D9A57" font-family="Pretendard" font-weight="600">관악산 근린공원</text>
+        <g fill="#E4E1DA">
+          <rect x="30" y="40" width="150" height="100" rx="3"/><rect x="210" y="40" width="220" height="100" rx="3"/>
+          <rect x="30" y="180" width="150" height="110" rx="3"/><rect x="210" y="180" width="100" height="110" rx="3"/><rect x="340" y="180" width="90" height="110" rx="3"/>
+          <rect x="470" y="230" width="190" height="60" rx="3"/><rect x="30" y="330" width="150" height="90" rx="3"/><rect x="210" y="330" width="220" height="80" rx="3"/><rect x="470" y="330" width="190" height="70" rx="3"/>
+        </g>
+        <g stroke="#fff" stroke-width="14"><path d="M195 0V600"/><path d="M450 0V600"/><path d="M0 160H680"/><path d="M0 310H680"/></g>
+        <g stroke="#fff" stroke-width="6"><path d="M325 160V310"/><path d="M195 235H450"/><path d="M0 425H450"/></g>
+        <path d="M0 160H680" stroke="#F6C85F" stroke-width="12"/>
+        <path d="M0 160H680" stroke="#FBD978" stroke-width="8"/>
+        <text x="40" y="154" font-size="13" fill="#9A8C6A" font-family="Pretendard" font-weight="700">신림로</text>
+        <text x="560" y="304" font-size="12" fill="#A7A39A" font-family="Pretendard">남부순환로</text>
+        <g transform="translate(195 310)"><circle r="16" fill="#fff" stroke="#3CB44A" stroke-width="3"/><text y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#3CB44A" font-family="Pretendard">2</text></g>
+        <text x="216" y="336" font-size="14" font-weight="800" fill="#333" font-family="Pretendard" stroke="#fff" stroke-width="3" paint-order="stroke">신림역</text>
+      </svg>
+      <div class="mk" style="left:22%;top:30%"><i>2</i><span>모노네일 신림점</span></div>
+      <div class="mk" style="left:72%;top:55%"><i>3</i><span>핑크밀 네일살롱</span></div>
+      <div class="mk" style="left:16%;top:62%"><i>4</i><span>봄날 네일&amp;래쉬</span></div>
+      <div class="mk me" style="left:48%;top:40%"><i>1</i><span>우리 가게 네일</span></div>
+      <div class="tag">키워드 ‘신림네일’<b>85위 → <span>1위</span></b></div>
+      <div class="mctl"><span>+</span><span>−</span></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><b>37<span>곳</span></b><small>1위까지 오른 가게</small></div>
+    <div><b>264<span>계단</span></b><small>가장 크게 오른 폭</small></div>
+    <div><b>250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 9~11월</small></div>
+  </div>
+</section>
+
+<!-- 순위 재생 -->
+<section class="replay" id="replay">
+  <div class="wrap rp-grid">
+    <div>
+      <p class="kicker">실제 순위 기록</p>
+      <h2>85위였던 가게가<br>1위가 되기까지</h2>
+      <p class="sub" id="rpSub"></p>
+      <div class="rp-now">
+        <div class="r" id="rpRank">85<small>위</small></div>
+        <div class="d">측정<b id="rpDay">1일째</b></div>
+      </div>
+      <div class="rp-ctl">
+        <button type="button" id="rpPlay" aria-label="재생"></button>
+        <input type="range" id="rpRange" min="0" value="0" aria-label="날짜 고르기">
+      </div>
+    </div>
+    <div class="board">
+      <div class="board-h"><span>네이버 지도 검색 결과</span><span id="rpKw"></span></div>
+      <div class="slots" id="slots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 시장 현황 -->
+<section class="why" id="why">
+  <div class="wrap why-grid">
+    <div class="stick">
+      <p class="kicker">왜 플레이스인가</p>
+      <h2>손님은 지도에서<br>가게를 고릅니다</h2>
+      <p class="sub">지역 + 업종으로 검색한 손님은 지도 첫 화면의 가게들을 비교하고, 저장·길찾기·예약을 거쳐 방문합니다.</p>
+      <div class="path"><span>지역 검색</span><i>→</i><span class="on">지도 첫 화면</span><i>→</i><span>저장·길찾기</span><i>→</i><span>방문</span></div>
+    </div>
+    <div>
+      <div class="fact">
+        <b>지도·<span>길찾기</span></b>
+        <p>네이버 플레이스를 쓰는 소상공인이 가장 중요한 기능으로 꼽았습니다. 수도권 사업자는 그 중요도를 비수도권보다 3.87배 높게 평가했습니다.</p>
+        <p class="src">KAIST·서울과기대 연구팀 · 소상공인 3,257곳 조사 · 2025년 11월 발표</p>
+      </div>
+      <div class="fact">
+        <b>5억 <span>건+</span></b>
+        <p>네이버 플레이스 누적 예약 건수. 그중 70% 이상이 최근 3년 사이에 생겼습니다.</p>
+        <p class="src">네이버 플레이스 예약 서비스 10주년 발표 · 2025년</p>
+      </div>
+      <div class="fact">
+        <b>211<span>곳</span></b>
+        <p>나침반이 순위를 기록한 250곳 중 10위 안을 기록한 가게. 지도 첫 화면에서 손님의 비교 대상이 됩니다.</p>
+        <p class="src">나침반 순위 기록 · 2026년 9~11월</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 진행 방식 -->
+<section class="how" id="how">
+  <div class="wrap">
+    <p class="kicker">진행 방식</p>
+    <h2>세 단계면 충분합니다</h2>
+    <div class="steps">
+      <div class="step"><span class="no">01</span><h3>가게와 키워드 접수</h3><p>네이버 지도에 나오는 가게라면 업종과 관계없이 진행할 수 있습니다. 가게와 원하는 키워드를 남겨 주세요.</p></div>
+      <div class="step"><span class="no">02</span><h3>실유저 유입</h3><p>‘지역 + 업종’ 키워드로 실유저가 검색해 우리 가게를 찾아 들어옵니다.</p></div>
+      <div class="step"><span class="no">03</span><h3>매일 순위 확인</h3><p>키워드별 플레이스 순위를 날마다 측정해 그대로 공유해 드립니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 업종별 순위표 -->
+<section class="data" id="data">
+  <div class="wrap">
+    <p class="kicker">업종별 기록</p>
+    <h2>우리 업종에서는<br>얼마나 올랐을까요?</h2>
+    <p class="sub">줄을 누르면 날마다 측정한 순위 그래프가 펼쳐집니다. 가게 이름은 싣지 않습니다.</p>
+    <div class="lb">
+      <div>
+        <div class="cats" id="cats" role="tablist" aria-label="업종"></div>
+        <div class="lb-sum" id="lbSum"></div>
+      </div>
+      <div>
+        <div class="tbl" id="tbl"></div>
+        <button type="button" class="btn btn-soft lb-more" id="lbMore">더 보기</button>
+        <p class="note">2026년 9~11월 측정 · 측정 첫날부터 최고 순위를 기록한 날까지</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 단가 + 주의사항·FAQ -->
+<section class="price" id="price">
+  <div class="wrap">
+    <div style="text-align:center"><p class="kicker">단가</p><h2>네이버 플레이스 유입 광고</h2></div>
+    <div class="price-box">
+      <small>NAVER PLACE</small>
+      <h3>[수량·기간]</h3>
+      <div class="won">[단가]<small>VAT 별도</small></div>
+      <div class="inc"><span>지역 + 업종 키워드</span><span>실유저 유입</span><span>순위 매일 공유</span></div>
+    </div>
+    <div class="rules" id="faq">
+      <h3>진행 전 꼭 확인해 주세요</h3>
+      <ol>
+        <li><span><b>광고 집행 전 결제</b>가 진행됩니다.</span></li>
+        <li><span>광고의 <b>최소 진행일은 [최소 진행일]</b>이며, <b>[연장 단위] 단위로 연장</b>이 됩니다.</span></li>
+        <li><span>진행이 불가능한 경우, <b>다음 날을 기준으로 남은 작업 일수만큼 환불</b>해 드립니다.</span></li>
+      </ol>
+      <div class="faq">
+        <details><summary>어떤 가게가 진행 가능한가요?</summary><p>네이버 지도(플레이스)에 등록되어 검색에 나오는 가게라면 음식점·뷰티·병원·학원·생활 서비스 등 업종과 관계없이 진행할 수 있습니다.</p></details>
+        <details><summary>순위를 보장하나요?</summary><p>플레이스 순위는 키워드 경쟁도와 네이버 검색 로직에 따라 달라져 보장하지 않습니다. 진행이 불가능한 경우에는 다음 날을 기준으로 남은 작업 일수만큼 환불해 드립니다.</p></details>
+        <details><summary>키워드는 어떻게 정하나요?</summary><p>‘지역 + 업종’처럼 손님이 실제로 검색하는 키워드로 진행합니다. 원하시는 키워드와 수량을 남겨 주시면 됩니다.</p></details>
+        <details><summary>순위는 어떻게 확인하나요?</summary><p>광고 기간 동안 키워드별 플레이스 순위를 매일 측정해 공유해 드립니다.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 문의 -->
+<section class="contact-sec" id="contact">
+  <div class="c-left">
+    <p class="kicker">문의</p>
+    <h2>우리 가게 키워드,<br>지금 몇 위인가요?</h2>
+    <p class="sub">이름과 연락처를 남겨 주시면 문의 내용을 확인한 뒤 담당 직원이 연락드립니다.</p>
+    <div class="c-links">
+      <a class="btn btn-kakao" href="[카카오톡 링크]" target="_blank" rel="noopener">카카오톡으로 바로 문의</a>
+      <div class="c-item"><span>접수 사이트</span><b><a href="https://hireward.co.kr" target="_blank" rel="noopener">hireward.co.kr</a></b></div>
+    </div>
+  </div>
+  <div class="c-right">
+    <form class="form" id="inq" novalidate>
+      <label>이름<input type="text" name="name" maxlength="40" autocomplete="name" required></label>
+      <label>연락처<input type="tel" name="phone" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required></label>
+      <label>문의 내용 (선택)<textarea name="message" maxlength="1000" placeholder="가게 이름 또는 플레이스 URL, 키워드 등"></textarea></label>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="agrees">
+        <div class="agree-row">
+          <label class="agree"><input type="checkbox" name="agree" value="y" required> <span><b>(필수)</b> 개인정보 수집·이용 동의</span></label>
+          <button type="button" class="more-btn" aria-expanded="false">더보기</button>
+        </div>
+        <div class="agree-doc" hidden>
+          <p><b>수집 목적</b> 문의 답변 및 상담 안내</p>
+          <p><b>수집 항목</b> 이름, 연락처, 문의 내용</p>
+          <p><b>보유 기간</b> 문의일로부터 3년 (동의 철회 시 즉시 파기)</p>
+        </div>
+        <div class="agree-row">
+          <label class="agree"><input type="checkbox" name="ad" value="y"> <span>(선택) 광고성 정보 수신 동의</span></label>
+          <button type="button" class="more-btn" aria-expanded="false">더보기</button>
+        </div>
+        <div class="agree-doc" hidden>
+          <p><b>수신 내용</b> 이벤트·할인·신규 상품 안내</p>
+          <p><b>수신 방법</b> 문자(SMS), 카카오톡, 전화</p>
+          <p><b>이용 항목</b> 이름, 연락처</p>
+          <p><b>보유 기간</b> 동의 철회 시까지</p>
+        </div>
+      </div>
+      <button class="btn btn-pin" type="submit">문의 남기기</button>
+      <p class="msg" id="inqMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<div class="dock" id="dock"><a class="btn btn-ink" href="#contact">무료 상담 신청</a><a class="btn btn-kakao" href="[카카오톡 링크]" target="_blank" rel="noopener">카톡 문의</a></div>
+
+<script src="/firebase-config.js"></script>
+<script>
+// 순위 데이터 = 내부 플레이스 순위 기록(hi/ranks, 하루 1번 측정). r = [측정 첫날, 둘째 날, … 최고 순위 날]
+// c = 업종(키워드로 분류). 가게 이름은 싣지 않음
+const CASES = [
+  {"kw":"광주미용실","c":"뷰티","r":[275,94,90,90,51,32,23,20,20,13,11]},
+  {"kw":"역곡맛집","c":"음식점","r":[275,275,277,150,87,88,85,109,109,115,76,66,40,24]},
+  {"kw":"대전헬스","c":"운동","r":[207,189,181,117,104,88,34,31,27]},
+  {"kw":"마곡맛집","c":"음식점","r":[174,124,107,102,108,94,82,82,101,123,124,95,121,125,141,116,87,88,99,88,71,54,27,30,26,19,15,12]},
+  {"kw":"광주안경","c":"생활","r":[142,141,151,147,89,90,94,95,102,111,106,100,94,81,83,83,79,51,52,38,34,33,28]},
+  {"kw":"단양맛집","c":"음식점","r":[107,104,96,98,94,94,23,23,18,34,34,32,30,53,47,48,50,50,45,16]},
+  {"kw":"신림네일","c":"뷰티","r":[85,79,79,79,77,76,76,76,75,75,73,66,25,23,7,4,3,3,2,2,2,2,2,1]},
+  {"kw":"광명맛집","c":"음식점","r":[72,80,74,74,69,64,54,46,34,21,12,9,8,8,6]},
+  {"kw":"부산가구","c":"생활","r":[57,46,50,50,46,46,45,43,11,12,10,2]},
+  {"kw":"미사미용실","c":"뷰티","r":[71,76,76,74,70,69,72,75,73,72,70,62,60,59,56,57,49,47,46,45,21]},
+  {"kw":"압구정역피부과","c":"병원","r":[67,71,62,59,57,57,56,64,63,77,71,65,52,45,31,28,26,26,26,30,31,47,49,54,46,41,32,27,24,22,19]},
+  {"kw":"청주에스테틱","c":"뷰티","r":[50,44,44,51,48,48,22,17,12,11,10,10,9]},
+  {"kw":"부산연산동술집","c":"음식점","r":[66,64,58,70,63,64,64,59,59,53,57,60,59,61,61,63,56,37,32,32,30,29]},
+  {"kw":"담양펜션","c":"생활","r":[38,30,30,26,23,23,23,19,16,14,15,15,18,20,19,17,17,19,20,23,22,29,31,19,18,13,13,11,8,7]},
+  {"kw":"상수동맛집","c":"음식점","r":[33,30,33,41,40,28,27,28,29,34,43,45,51,52,59,53,56,57,37,34,34,24,24,18,9,9,8,7,4,5,2]},
+  {"kw":"천안사진관","c":"생활","r":[34,34,36,36,9,9,5,4]},
+  {"kw":"신중동미용실","c":"뷰티","r":[34,35,38,40,39,40,54,35,32,26,31,27,28,26,24,27,27,18,18,18,16,10,9,9,9,9,6]},
+  {"kw":"야탑맛집","c":"음식점","r":[32,30,29,16,7,10,10,10,9,7,10,22,10,12,14,13,15,15,11,12,12,12,9,11,9,11,9,7,7,8,5]},
+  {"kw":"은평구정형외과","c":"병원","r":[31,31,30,26,31,27,27,34,34,39,40,40,39,36,34,36,17,16,15,10,10,10,10,10,10,10,9,7]},
+  {"kw":"용봉동맛집","c":"음식점","r":[30,28,27,21,12,17,20,19,20,20,7,6]},
+  {"kw":"서초커튼","c":"생활","r":[29,30,30,30,28,28,36,36,36,36,36,35,45,43,44,43,43,37,37,15,11,12,9,8,8,8,6]},
+  {"kw":"영등포헬스장","c":"운동","r":[30,29,29,29,31,32,33,20,22,28,29,27,27,27,31,31,35,33,14,15,14,16,20,16,17,24,23,23,22,24,7]},
+  {"kw":"안국맛집","c":"음식점","r":[25,27,27,41,40,41,41,41,39,41,39,38,39,41,41,35,13,13,8,9,8,5,5,3]},
+  {"kw":"진주한의원","c":"병원","r":[34,35,33,34,38,38,51,39,39,37,39,38,42,42,50,38,36,44,43,32,30,40,40,40,37,37,15,15,14,13]},
+  {"kw":"종로치과","c":"병원","r":[39,40,40,20]},
+  {"kw":"종로3가역맛집","c":"음식점","r":[18,14,15,13,9,8,8,7,5,5,5,4,5,4,3,2,3,3,2,1]},
+  {"kw":"의정부헬스장","c":"운동","r":[18,14,11,12,13,13,11,11,11,12,12,11,11,11,12,13,13,14,12,3,2]},
+  {"kw":"마곡피부관리","c":"뷰티","r":[32,36,36,40,43,41,41,41,38,37,18,19,17]},
+  {"kw":"행주산성맛집","c":"음식점","r":[16,16,19,19,19,16,17,17,17,17,17,17,18,21,22,22,23,22,12,12,12,11,9,8,7,7,5,3,1]},
+  {"kw":"서현역한의원","c":"병원","r":[18,16,16,18,16,18,20,20,19,14,13,9,8,6,8,8,7,7,5,4,5,5,5,5,5,5,3]},
+  {"kw":"상암동맛집","c":"음식점","r":[20,16,16,15,20,18,18,23,26,20,21,23,28,26,26,22,24,32,25,27,28,33,21,10,13,10,9,9,7,7,6]},
+  {"kw":"정자역미용실","c":"뷰티","r":[19,9,10,10,10,11,12,11,10,7,7,7,6]},
+  {"kw":"일산왁싱","c":"뷰티","r":[14,16,15,5,5,6,6,5,4,3,4,5,2,1]},
+  {"kw":"천안가구","c":"생활","r":[14,15,12,10,10,9,8,9,13,13,14,16,13,13,13,14,2,2,1]},
+  {"kw":"울산가구","c":"생활","r":[23,22,20,20,21,18,15,16,13,12,11,12,12,13,15,12,12,12,11,13,12,11,10]},
+  {"kw":"강남눈썹문신","c":"뷰티","r":[31,31,30,30,30,30,30,29,24,24,24,24,23,23,23,22,19,20,21,23,21,22,22,22,23,22,18]},
+  {"kw":"지산리조트렌탈샵","c":"운동","r":[15,15,15,15,17,16,17,16,18,18,19,20,21,21,20,20,20,20,21,20,15,7,6,7,6,5,6,5,3]},
+  {"kw":"홍대피부과","c":"병원","r":[19,16,18,17,17,15,14,13,12,10,10,10,9,9,10,10,11,10,11,11,11,12,13,12,12,12,11,8,9,7]},
+  {"kw":"만촌동피부관리","c":"뷰티","r":[16,14,13,15,10,9,9,9,9,7,4]},
+  {"kw":"수완지구정육점","c":"생활","r":[17,17,15,12,8,8,5]},
+  {"kw":"대구치과","c":"병원","r":[12,9,8,8,5,4,5,3,4,3,3,2,2,2,1]},
+  {"kw":"안산한의원","c":"병원","r":[12,11,8,6,7,8,8,6,7,8,9,8,8,8,3,3,1]},
+  {"kw":"대구커튼","c":"생활","r":[15,16,17,15,14,15,15,14,13,14,14,14,15,15,15,12,11,10,10,10,10,10,8,7,6,5,4]},
+  {"kw":"왕십리맛집","c":"음식점","r":[11,16,10,10,14,13,13,13,10,9,11,6,5,5,3,2,3,4,5,4,2,2,1]},
+  {"kw":"위례커튼","c":"생활","r":[12,12,11,11,10,10,10,10,10,10,10,10,7,7,7,7,7,7,7,2]},
+  {"kw":"범계미용실","c":"뷰티","r":[20,22,22,16,15,12,12,12,10]},
+  {"kw":"대전포장이사","c":"생활","r":[12,11,11,10,10,10,6,4,4,3,2]},
+  {"kw":"목동역맛집","c":"음식점","r":[11,14,12,19,19,14,15,12,13,14,11,7,3,4,4,2,1]},
+  {"kw":"불당동한의원","c":"병원","r":[21,21,21,21,20,20,21,22,23,23,25,22,15,12]},
+  {"kw":"하남이비인후과","c":"병원","r":[12,12,13,13,13,13,13,13,13,13,15,15,14,15,7,7,7,5,5,3]},
+  {"kw":"해운대치과","c":"병원","r":[15,20,22,23,9,9,8,7,8,9,6]},
+  {"kw":"동탄마사지","c":"뷰티","r":[16,18,18,17,17,16,15,15,14,15,15,9,7]},
+  {"kw":"홍대네일","c":"뷰티","r":[10,7,7,7,7,6,7,6,5,5,2,2,2,2,1]},
+  {"kw":"영덕맛집","c":"음식점","r":[11,11,11,11,11,9,8,9,8,8,7,8,8,8,6,8,6,6,6,6,5,3]},
+  {"kw":"마포역한의원","c":"병원","r":[12,13,13,13,13,12,5,6,6,6,6,4]},
+  {"kw":"창원가구","c":"생활","r":[16,15,15,12,12,10,15,14,15,15,15,15,16,15,13,16,17,16,16,17,17,18,17,16,16,16,14,13,10,8]},
+  {"kw":"남양주누수","c":"생활","r":[12,13,16,17,19,19,19,20,19,17,17,17,17,14,14,14,13,16,15,6,6,6,6,4]},
+  {"kw":"아산미용실","c":"뷰티","r":[13,5]},
+  {"kw":"구로정형외과","c":"병원","r":[10,10,9,7,6,4,5,5,5,5,5,4,4,2]},
+  {"kw":"광주한방병원","c":"병원","r":[9,8,9,6,6,5,5,4,5,6,6,7,6,6,6,6,7,7,7,12,12,12,12,12,12,10,9,9,8,5,2]},
+  {"kw":"인덕원미용실","c":"뷰티","r":[16,16,15,15,14,14,13,13,13,13,13,14,12,12,11,10,10,9]},
+  {"kw":"송도한의원","c":"병원","r":[9,9,3,2]},
+  {"kw":"남포역미용실","c":"뷰티","r":[8,9,4,4,4,2,1]},
+  {"kw":"마곡왁싱","c":"뷰티","r":[8,8,8,9,7,11,11,11,10,13,11,12,11,13,14,15,6,5,3,3,3,2]},
+  {"kw":"영등포정형외과","c":"병원","r":[12,12,11,13,13,13,17,17,17,8,7,7,7,7,6]},
+  {"kw":"홍대속눈썹펌","c":"뷰티","r":[8,8,9,9,9,10,10,9,9,11,11,11,11,11,11,9,8,8,10,2]},
+  {"kw":"부산교정치과","c":"병원","r":[14,14,14,10,10,11,10,9,8]},
+  {"kw":"세종미용실","c":"뷰티","r":[12,12,13,12,12,12,11,12,10,8,7,7,6]},
+  {"kw":"광화문헬스장","c":"운동","r":[7,7,2,1]},
+  {"kw":"일산눈썹문신","c":"뷰티","r":[11,12,12,12,12,12,12,12,12,15,15,13,13,13,11,12,11,5]},
+  {"kw":"안산피부관리","c":"뷰티","r":[12,13,13,15,12,12,11,10,9,7]},
+  {"kw":"노원구누수","c":"생활","r":[11,12,15,13,10,10,8,8,8,8,6]},
+  {"kw":"김해포장이사","c":"생활","r":[7,7,2]},
+  {"kw":"순천헬스장","c":"운동","r":[6,2,2,2,1]},
+  {"kw":"무실동미용실","c":"뷰티","r":[10,7,8,7,5]},
+  {"kw":"강화도맛집","c":"음식점","r":[23,19,21,18]},
+  {"kw":"성남정형외과","c":"병원","r":[12,12,12,13,10,9,9,11,11,10,10,11,11,12,14,11,12,12,15,15,13,12,12,7]},
+  {"kw":"송도정형외과","c":"병원","r":[8,8,8,8,6,6,6,6,7,7,7,7,7,7,7,5,6,5,4,4,3]},
+  {"kw":"진주치과","c":"병원","r":[12,12,14,14,12,11,13,13,11,11,10,9,8,7]},
+  {"kw":"동의대미용실","c":"뷰티","r":[9,9,10,10,10,12,11,12,11,13,5,5,5,5,5,5,5,5,5,7,6,7,7,7,7,7,7,10,10,7,4]},
+  {"kw":"강남애견호텔","c":"생활","r":[32,31,31,29,29,29,29,27]},
+  {"kw":"송파구정신과","c":"병원","r":[7,5,5,4,5,4,4,4,4,5,4,5,3,4,3,3,3,3,2]},
+  {"kw":"부산보청기","c":"생활","r":[5,5,8,8,7,7,7,7,7,7,7,7,7,8,9,9,1]},
+  {"kw":"진주타이어","c":"생활","r":[5,5,8,7,7,7,3,3,2,2,2,1]},
+  {"kw":"포항미용실","c":"뷰티","r":[5,2,2,3,2,2,1]},
+  {"kw":"용산피부과","c":"병원","r":[5,4,4,4,4,4,4,4,4,3,4,4,4,5,5,5,6,6,3,5,4,4,4,4,5,5,2,2,2,1]},
+  {"kw":"청주보청기","c":"생활","r":[4,5,4,5,5,4,4,4,4,4,5,6,6,7,7,6,6,6,6,6,6,1]},
+  {"kw":"진주헬스장","c":"운동","r":[4,1]},
+  {"kw":"제주도cctv","c":"생활","r":[4,4,4,4,2,1]},
+  {"kw":"부평미용실","c":"뷰티","r":[4,5,5,5,1]},
+  {"kw":"여의도한의원","c":"병원","r":[4,4,4,4,4,4,3,2,2,3,3,2,1]},
+  {"kw":"남해맛집","c":"음식점","r":[4,4,4,4,4,4,4,4,4,5,6,6,6,6,6,6,5,5,5,5,3,3,2,1]},
+  {"kw":"세종커튼","c":"생활","r":[4,4,3,4,4,5,5,5,5,6,6,7,6,4,5,4,5,5,4,3,3,3,3,3,2,1]},
+  {"kw":"대전한방병원","c":"병원","r":[3,3,5,4,4,3,1]},
+  {"kw":"굽은다리역정형외과","c":"병원","r":[3,3,4,2,3,3,3,3,2,2,2,2,3,2,2,1]},
+  {"kw":"영통수학학원","c":"교육","r":[3,3,3,3,3,3,3,3,3,3,3,2,2,2,1]},
+  {"kw":"노원역치과","c":"병원","r":[3,1]},
+  {"kw":"유성헬스장","c":"운동","r":[3,3,1]},
+  {"kw":"서울반지공방","c":"생활","r":[3,2,1]},
+  {"kw":"안산성형외과","c":"병원","r":[2,2,2,2,2,3,3,3,2,3,3,3,2,2,2,2,2,3,2,2,2,2,3,3,3,3,2,2,2,1]},
+  {"kw":"부산한의원","c":"병원","r":[2,2,4,4,4,2,1]},
+  {"kw":"군자역한의원","c":"병원","r":[2,2,2,2,2,2,2,1]},
+  {"kw":"계양구미용실","c":"뷰티","r":[2,5,7,3,3,3,2,1]},
+  {"kw":"인천정신병원","c":"병원","r":[2,2,2,2,1]},
+  {"kw":"전주커튼","c":"생활","r":[2,2,2,2,2,2,2,2,3,6,6,7,4,3,3,3,2,2,2,2,2,2,3,2,2,1]}
+];
+const CATS = ['음식점', '뷰티', '병원', '운동', '교육', '생활'];
+const CAT_NAME = { 음식점: '음식점·술집', 뷰티: '뷰티', 병원: '병원·의원', 운동: '운동·레저', 교육: '교육', 생활: '생활·서비스' };
+const all = CASES.map(c => ({ ...c, from: c.r[0], to: c.r[c.r.length - 1], up: c.r[0] - c.r[c.r.length - 1] }))
+  .sort((a, b) => b.up - a.up);
+const $ = id => document.getElementById(id);
+
+// ── 순위 재생: 대문 사례(신림네일)를 하루씩. 6칸 = 1~5위 + 우리 가게(5위 밖이면 맨 아래 칸에 실제 순위)
+(() => {
+  const c = all.find(x => x.kw === '신림네일') || all[0], r = c.r, ROW = 62;
+  const others = ['모노네일 신림점', '핑크밀 네일살롱', '봄날 네일&래쉬', '라온 네일', '도로시 네일', '루미 네일'];
+  $('rpSub').textContent = `${CAT_NAME[c.c]} 키워드 ‘${c.kw}’에서 날마다 측정한 실제 순위입니다. ${r.length}일 동안의 변화를 재생해 보세요.`;
+  $('rpKw').textContent = `‘${c.kw}’`;
+  $('slots').innerHTML = `<div class="gap" id="gap">· · ·</div>` +
+    others.map((n, i) => `<div class="slot" data-o="${i}"><span class="n"></span><span class="nm">${n}</span><span class="bar2"></span></div>`).join('') +
+    `<div class="slot me"><span class="n"></span><span class="nm">우리 가게</span><span class="bar2"></span></div>`;
+  const rng = $('rpRange'); rng.max = r.length - 1;
+  // 6번째 칸은 우리 가게가 6위 밖일 때만 점선 아래로 띄움
+  const place = (el, pos) => { el.style.transform = `translateY(${pos * ROW + (pos >= 5 && r[day] > 5 ? 26 : 0)}px)`; };
+  function show(d) {
+    const rank = r[d], mePos = Math.min(rank, 6) - 1;   // 6위 이하면 맨 아래 칸
+    rng.value = d;
+    $('rpRank').innerHTML = `${rank}<small>위</small>`;
+    $('rpDay').textContent = `${d + 1}일째`;
+    const me = document.querySelector('.slot.me'); place(me, mePos); me.querySelector('.n').textContent = rank;
+    const rows = rank > 5 ? 5 : 6;   // 우리 가게가 5위 밖이면 맨 아래 칸은 우리 가게 차지
+    let pos = 0;
+    document.querySelectorAll('.slot[data-o]').forEach(el => {
+      if (pos === mePos) pos++;
+      el.style.opacity = pos < rows ? 1 : 0; place(el, Math.min(pos, 5)); el.querySelector('.n').textContent = pos + 1; pos++;
+    });
+    $('gap').style.opacity = rank > 6 ? 1 : 0;
+  }
+  const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+  const PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+  let timer = null, day = 0;
+  const stop = () => { clearInterval(timer); timer = null; $('rpPlay').innerHTML = PLAY; $('rpPlay').setAttribute('aria-label', '재생'); };
+  function play() {
+    if (day >= r.length - 1) day = 0;
+    show(day); $('rpPlay').innerHTML = PAUSE; $('rpPlay').setAttribute('aria-label', '멈춤');
+    timer = setInterval(() => { day++; show(day); if (day >= r.length - 1) stop(); }, 420);
+  }
+  $('rpPlay').onclick = () => timer ? stop() : play();
+  rng.oninput = () => { stop(); day = +rng.value; show(day); };
+  stop(); show(0);
+  // 화면에 처음 보일 때 한 번 자동 재생(움직임 줄이기 설정이면 마지막 날만 보여 줌)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  new IntersectionObserver((es, ob) => {
+    if (!es[0].isIntersecting) return; ob.disconnect();
+    if (reduce) { day = r.length - 1; show(day); } else play();
+  }, { threshold: .45 }).observe($('slots'));
+})();
+
+// ── 순위 그래프(펼친 줄 안): 위 = 1위, 첫날·마지막 날 순위 글자(흰 테두리로 선과 겹쳐도 읽힘)
+function chart(c, W, H) {
+  const r = c.r, L = 48, R = 40, T = 28, B = 32;
+  const hi = Math.max(...r);
+  const max = hi > 100 ? Math.ceil(hi / 50) * 50 : hi > 50 ? 100 : hi > 20 ? 50 : hi > 10 ? 20 : 10;
+  const y = v => T + (v - 1) / (max - 1) * (H - T - B);
+  const x = i => L + i * (W - L - R) / (r.length - 1);
+  const last = r.length - 1, pts = r.map((v, i) => [x(i), y(v)]);
+  const grid = [[1, '1위'], [Math.round(max / 2), Math.round(max / 2) + ''], [max, max + '']].map(([v, t]) =>
+    `<line x1="${L}" x2="${W - R / 2}" y1="${y(v)}" y2="${y(v)}" stroke="#E2DBCD" stroke-dasharray="4 4"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#8B8FA0">${t}</text>`).join('');
+  const lbl = (i, end) => {
+    const [px, py] = pts[i], ty = i === 0 ? py + 4 : (py - T < 24 ? py + 26 : py - 12);
+    return `<circle cx="${px}" cy="${py}" r="${end ? 7 : 5}" fill="${end ? '#FF5B3A' : '#14203A'}" stroke="#fff" stroke-width="2"/>
+      <text x="${i === 0 ? px + 10 : px}" y="${ty}" text-anchor="${i === 0 ? 'start' : 'middle'}" font-size="${end ? 16 : 13}" font-weight="800" fill="${end ? '#E0441F' : '#14203A'}" stroke="#fff" stroke-width="4" paint-order="stroke">${r[i]}위</text>`;
+  };
+  const days = r.map((_, i) => i === 0 || i === last || (r.length > 8 && i % 7 === 0 && last - i > 2)
+    ? `<text x="${pts[i][0]}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#8B8FA0">${i + 1}일</text>` : '').join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.kw} 순위: 첫날 ${r[0]}위에서 ${r.length}일째 ${r[last]}위">
+    ${grid}<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#14203A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${lbl(0, false)}${lbl(last, true)}${days}</svg>`;
+}
+// 표 안 작은 그래프(글자 없음)
+function spark(c) {
+  const r = c.r, W = 150, H = 36, hi = Math.max(...r), lo = Math.min(...r);
+  const y = v => 4 + (v - lo) / Math.max(1, hi - lo) * (H - 8), x = i => 3 + i * (W - 6) / (r.length - 1);
+  const p = r.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="#14203A" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle cx="${x(r.length - 1)}" cy="${y(r[r.length - 1])}" r="3.5" fill="#FF5B3A"/></svg>`;
+}
+
+// ── 업종별 순위표
+let cur = '전체', shown = 15, openI = -1;
+function renderLB() {
+  const rows = cur === '전체' ? all : all.filter(c => c.c === cur);
+  $('cats').innerHTML = ['전체', ...CATS.filter(k => all.some(c => c.c === k))].map(k =>
+    `<button type="button" role="tab" aria-selected="${k === cur}" data-c="${k}" class="${k === cur ? 'on' : ''}">${k === '전체' ? '전체 업종' : CAT_NAME[k]}<span>${k === '전체' ? all.length : all.filter(c => c.c === k).length}</span></button>`).join('');
+  const top1 = rows.filter(c => c.to === 1).length, top10 = rows.filter(c => c.to <= 10).length;
+  $('lbSum').innerHTML = `<span>사례 <b>${rows.length}곳</b></span><span>1위 달성 <b>${top1}곳</b></span><span>10위 안 진입 <b>${top10}곳</b></span><span>평균 상승 <b>${Math.round(rows.reduce((s, c) => s + c.up, 0) / rows.length)}계단</b></span>`;
+  $('tbl').innerHTML = `<div class="tr th"><span>#</span><span>키워드</span><span>순위 흐름</span><span>첫날 → 최고</span><span style="justify-self:end">상승</span></div>` +
+    rows.slice(0, shown).map((c, i) => `
+    <div class="tr${i === openI ? ' open' : ''}" data-i="${i}" role="button" tabindex="0" aria-expanded="${i === openI}">
+      <span class="no">${i + 1}</span>
+      <span class="kw"><b>${c.kw}</b><small>${CAT_NAME[c.c]} · ${c.r.length}일 측정</small></span>
+      ${spark(c)}
+      <span class="fromto">${c.from}위 → <b>${c.to}위</b></span>
+      <span class="upv">▲ ${c.up}</span>
+    </div>${i === openI ? `<div class="detail"><p>${c.r.length}일째 <b>${c.from}위 → ${c.to}위</b> · ${c.up}계단 상승</p>${chart(c, 760, 280)}</div>` : ''}`).join('');
+  $('lbMore').hidden = rows.length <= shown;
+}
+$('cats').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cur = b.dataset.c; shown = 15; openI = -1; renderLB();
+});
+const toggle = e => {
+  const t = e.target.closest('.tr[data-i]'); if (!t) return;
+  if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  openI = openI === +t.dataset.i ? -1 : +t.dataset.i; renderLB();
+};
+$('tbl').addEventListener('click', toggle);
+$('tbl').addEventListener('keydown', toggle);
+$('lbMore').onclick = () => { shown += 15; renderLB(); };
+renderLB();
+
+// ── 모바일 아래 고정 버튼: 문의 칸이 보이면 숨김
+new IntersectionObserver(es => $('dock').classList.toggle('hide', es[0].isIntersecting), { threshold: .1 }).observe($('contact'));
+
+// ── 문의 접수 → RTDB inquiry/(바구니와 같은 곳, type으로 구분). admin이 실시간으로 봄
+const inq = $('inq'), inqMsg = $('inqMsg');
+inq.querySelectorAll('.more-btn').forEach(b => b.onclick = () => {
+  const doc = b.parentElement.nextElementSibling, open = doc.hidden;
+  doc.hidden = !open; b.textContent = open ? '접기' : '더보기'; b.setAttribute('aria-expanded', open);
+});
+inq.onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(inq), say = (t, ok) => { inqMsg.textContent = t; inqMsg.className = 'msg ' + (ok ? 'ok' : 'err'); };
+  if (f.get('website')) return; // 봇 차단용 숨은 칸
+  const name = f.get('name').trim(), phone = f.get('phone').trim(), message = f.get('message').trim();
+  if (!name) return say('이름을 입력해 주세요.');
+  if (!/^[0-9+\-() ]{9,20}$/.test(phone) || phone.replace(/\D/g, '').length < 9) return say('연락처를 확인해 주세요.');
+  if (!f.get('agree')) return say('(필수) 개인정보 수집·이용에 동의해 주세요.');
+  const btn = inq.querySelector('button[type=submit]'); btn.disabled = true;
+  try {
+    const res = await fetch(window.HIGHER_FIREBASE.databaseURL + '/inquiry.json', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'place', name, phone, message, ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
+  } catch (err) {
+    console.error('문의 저장 실패', err);
+    say('접수에 실패했습니다. 잠시 후 다시 시도하거나 카카오톡으로 문의해 주세요.');
+  } finally { btn.disabled = false; }
+};
+
+// ── 주소창 정리: /index.html → 폴더 주소, 페이지 안 이동은 #을 남기지 않고 스크롤만
+if (location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const id = a.getAttribute('href').slice(1);
+  e.preventDefault();
+  if (!id || id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+  else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+});
+if (location.hash) {
+  const t = document.getElementById(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  if (t) setTimeout(() => t.scrollIntoView(), 0);
+}
+</script>
+</body>
+</html>

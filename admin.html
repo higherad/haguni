@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>문의 관리 | 네이버 쇼핑 상품 유입 광고</title>
+<title>문의 관리 | 바구니·나침반</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root { --green:#03C75A; --green-dark:#02A84C; --green-soft:#E8F9EF; --ink:#1E2124; --ink-2:#4A5058; --muted:#8A9099; --line:#E4E7EB; --bg:#F5F6F7; --red:#E5484D; --amber:#B7791F; --amber-soft:#FFF4DB; }
@@ -45,12 +45,14 @@
   tr.new td { background:#FBFFFC; }
   td.time { color:var(--muted); font-size:13px; }
   td.name { font-weight:700; }
-  /* 광고 수신 동의 표시 — 홍보 연락은 이 표시가 있는 사람에게만 */
-  /* 광고성 정보 수신 동의 — 홍보 연락은 '동의'에게만. '기록 없음' = 동의 항목이 생기기 전 문의 */
+  /* 광고성 정보 수신 동의 — 홍보 연락은 '동의'에게만(ad:true가 아니면 전부 미동의) */
   .cs { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; white-space:nowrap; }
   .cs.yes { color:var(--green-dark); background:var(--green-soft); }
   .cs.no { color:var(--ink-2); background:#F0F2F4; }
-  .cs.na { color:var(--muted); background:none; border:1px dashed var(--line); }
+  /* 구분 = 어느 랜딩에서 온 문의인지(type 없음 = 쇼핑만 있던 때 문의) */
+  .tp { display:inline-block; font-size:12px; font-weight:800; border-radius:6px; padding:2px 8px; white-space:nowrap; }
+  .tp.shop { color:#02A84C; background:#E8F9EF; }
+  .tp.place { color:#E2431F; background:#FFE8E0; }
   .tabs select { height:38px; border-radius:10px; border:1px solid var(--line); padding:0 10px; font-weight:600; background:#fff; }
   td.msg { white-space:pre-wrap; color:var(--ink-2); }
   a.tel { color:var(--ink); font-weight:600; text-decoration:none; border-bottom:1px dashed var(--muted); }
@@ -88,7 +90,7 @@
 
 <div id="app">
   <header><div class="in">
-    <h1>네이버 쇼핑 <b>문의 관리</b></h1>
+    <h1>랜딩 <b>문의 관리</b></h1>
     <span class="live off" id="live">연결 중</span>
     <span class="me" id="me"></span>
     <button class="btn" id="logout" type="button">로그아웃</button>
@@ -97,8 +99,8 @@
     <div class="err" id="err"></div>
     <div class="tabs" id="tabs"></div>
     <table>
-      <colgroup><col style="width:120px"><col style="width:110px"><col style="width:150px"><col style="width:100px"><col><col style="width:96px"><col style="width:120px"><col style="width:220px"><col style="width:56px"></colgroup>
-      <thead><tr><th>접수 시각</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th>담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
+      <colgroup><col style="width:120px"><col style="width:84px"><col style="width:110px"><col style="width:150px"><col style="width:100px"><col><col style="width:96px"><col style="width:120px"><col style="width:220px"><col style="width:56px"></colgroup>
+      <thead><tr><th>접수 시각</th><th>구분</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th>담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
       <tbody id="list"></tbody>
     </table>
   </main>
@@ -120,10 +122,11 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
 const app = initializeApp(window.HIGHER_FIREBASE, 'inquiry-admin');
 const db = getDatabase(app), auth = getAuth(app);
 const $ = id => document.getElementById(id);
+const TYPE = { shop: '쇼핑', place: '플레이스' }, typeOf = r => TYPE[r.type] ? r.type : 'shop';
 const STATUS = [['새 문의', 's-new'], ['연락함', 's-call'], ['완료', 's-done']];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = ts => { const d = new Date(ts); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-let rows = [], tab = '전체', q = '', adf = '', stop = null, me = { id: '', name: '' }; // adf = 광고 수신 거르기('' 전체·'yes'·'no')
+let rows = [], tab = '전체', q = '', adf = '', tf = '', stop = null, me = { id: '', name: '' }; // adf = 광고 수신 거르기('' 전체·'yes'·'no'), tf = 구분 거르기('' 전체·'shop'·'place')
 
 function showError(t) { $('err').textContent = t; $('err').style.display = t ? 'block' : 'none'; }
 
@@ -164,20 +167,23 @@ function render() {
   const count = s => rows.filter(r => s === '전체' || (r.status || '새 문의') === s).length;
   $('tabs').innerHTML = ['전체', ...STATUS.map(s => s[0])].map(s =>
     `<button type="button" data-tab="${s}" class="${s === tab ? 'on' : ''}">${s} ${count(s)}</button>`).join('') +
-    `<select id="adf" aria-label="광고 수신 동의로 거르기">${[['', '광고 수신 전체'], ['yes', `광고 수신 동의 ${rows.filter(r => r.ad === true).length}`], ['no', '미동의·기록 없음']]
+    `<select id="tf" aria-label="구분으로 거르기">${[['', '구분 전체'], ...Object.entries(TYPE).map(([k, v]) => [k, `${v} ${rows.filter(r => typeOf(r) === k).length}`])]
+      .map(([v, t]) => `<option value="${v}" ${v === tf ? 'selected' : ''}>${t}</option>`).join('')}</select>` +
+    `<select id="adf" aria-label="광고 수신 동의로 거르기">${[['', '광고 수신 전체'], ['yes', `광고 수신 동의 ${rows.filter(r => r.ad === true).length}`], ['no', `미동의 ${rows.filter(r => r.ad !== true).length}`]]
       .map(([v, t]) => `<option value="${v}" ${v === adf ? 'selected' : ''}>${t}</option>`).join('')}</select>` +
     `<input id="q" type="search" placeholder="이름·연락처·내용 검색" value="${esc(q)}">`;
   const kw = q.toLowerCase();
   const list = rows.filter(r => (tab === '전체' || (r.status || '새 문의') === tab) &&
-    (!adf || (adf === 'yes') === (r.ad === true)) &&
+    (!adf || (adf === 'yes') === (r.ad === true)) && (!tf || typeOf(r) === tf) &&
     (!kw || [r.name, r.phone, r.message, r.memo].join(' ').toLowerCase().includes(kw)));
   $('list').innerHTML = list.length ? list.map(r => {
     const st = r.status || '새 문의', cls = (STATUS.find(s => s[0] === st) || STATUS[0])[1];
     return `<tr class="${st === '새 문의' ? 'new' : ''}" data-id="${esc(r.id)}">
       <td class="time">${fmt(r.ts)}</td>
+      <td><span class="tp ${typeOf(r)}">${TYPE[typeOf(r)]}</span></td>
       <td class="name">${esc(r.name)}</td>
       <td><a class="tel" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a></td>
-      <td>${r.ad === true ? '<span class="cs yes">동의</span>' : r.ad === false ? '<span class="cs no">미동의</span>' : '<span class="cs na">기록 없음</span>'}</td>
+      <td>${r.ad === true ? '<span class="cs yes">동의</span>' : '<span class="cs no">미동의</span>'}</td>
       <td class="msg">${esc(r.message) || '<span style="color:#8A9099">-</span>'}</td>
       <td>${st !== '새 문의' && r.statusBy
         ? `<span class="stamp"><b>${esc(r.statusBy)}</b>${r.statusAt ? fmt(r.statusAt) : ''}</span>`
@@ -186,7 +192,7 @@ function render() {
       <td><textarea class="memo" data-act="memo" maxlength="500" placeholder="메모">${esc(r.memo)}</textarea></td>
       <td><button class="del" type="button" data-act="del">삭제</button></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="9" class="empty">문의가 없습니다</td></tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty">문의가 없습니다</td></tr>`;
   $('list').querySelectorAll('textarea.memo').forEach(fitMemo);
 }
 function fitMemo(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
@@ -196,7 +202,7 @@ async function save(id, data) {
   catch (err) { console.error('문의 수정 실패', err); showError('저장하지 못했습니다: ' + err.message); }
 }
 $('tabs').addEventListener('click', e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); } });
-$('tabs').addEventListener('change', e => { if (e.target.id === 'adf') { adf = e.target.value; render(); } });
+$('tabs').addEventListener('change', e => { if (e.target.id === 'adf') { adf = e.target.value; render(); } if (e.target.id === 'tf') { tf = e.target.value; render(); } });
 $('tabs').addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   q = e.target.value; render();
