@@ -762,6 +762,9 @@ inq.onsubmit = async e => {
     `${start.getUTCFullYear()}년 ${md(start)} ~ ${md(end)} <em class="dday">${left ? '마감 D-' + left : '오늘 마감'}</em>`;
 })();
 
+// /index.html로 들어와도 주소창엔 /만 보이게
+if (location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
+
 // 페이지 안 이동(#market 등)은 주소창에 #을 남기지 않고 스크롤만 — 주소는 항상 http://haguni.kro.kr/
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;

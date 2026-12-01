@@ -104,6 +104,10 @@
   </main>
 </div>
 
+<script>
+  // /admin.html로 들어와도 주소창엔 /admin만 보이게(GitHub Pages가 /admin으로도 이 파일을 줌)
+  if (location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.slice(0, -5) + location.search + location.hash);
+</script>
 <script src="firebase-config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
