@@ -300,6 +300,7 @@
   .ev-list li { display:flex; gap:12px; }
   .ev-list span { flex:none; width:36px; color:var(--muted); }
   .ev-list b { color:var(--ink); font-weight:700; }
+  .dday { font-style:normal; margin-left:6px; font-size:12px; font-weight:800; color:#fff; background:var(--red); border-radius:999px; padding:2px 8px; vertical-align:1px; }
   .ev-act { padding:20px 30px 26px; display:grid; gap:10px; }
   .ev-act .btn { width:100%; }
   .ev-skip { background:none; border:0; color:var(--muted); font:inherit; font-size:14px; cursor:pointer; }
@@ -494,9 +495,8 @@
       <h3>! 광고 주의사항</h3>
       <ul>
         <li><b>광고 집행 전 결제</b>가 진행됩니다.</li>
-        <li>광고는 키워드에 따라 정해진 수량 단위로 진행되며, <b>최소 1개 이상</b> 가능합니다.</li>
         <li>광고의 <b>최소 진행일은 7일</b>로 고정되어 있으며, <b>7일 단위로 연장</b>이 됩니다.</li>
-        <li>로직 변경, 키워드 문제 등으로 인해 순위가 변동 없을 경우 <b>진행된 일수를 일할로 계산 후 환불</b> 가능합니다.</li>
+        <li>진행이 불가능한 경우, <b>다음 날을 기준으로 남은 작업 일수만큼 환불</b>해 드립니다.</li>
       </ul>
     </div>
   </div>
@@ -508,10 +508,9 @@
     <h2>자주 묻는 질문</h2>
     <div class="faq-list">
       <details><summary>얼마나 걸려야 순위가 오르나요?</summary><p>레퍼런스 상품 대부분이 시작 2~4일째에 순위 변화가 나타났습니다. 첫 7일 결과를 보고 연장 여부를 정하시면 됩니다.</p></details>
-      <details><summary>순위를 보장하나요?</summary><p>키워드 경쟁도에 따라 결과가 달라 보장하지는 않습니다. 로직 변경·키워드 문제 등으로 순위 변동이 없으면 진행된 일수를 일할로 계산한 뒤 환불해 드립니다.</p></details>
+      <details><summary>순위를 보장하나요?</summary><p>키워드 경쟁도에 따라 결과가 달라 보장하지는 않습니다. 진행이 불가능한 경우에는 다음 날을 기준으로 남은 작업 일수만큼 환불해 드립니다.</p></details>
       <details><summary>어떤 상품이 진행 가능한가요?</summary><p>네이버 쇼핑에 노출되는 스마트스토어·브랜드스토어 상품이면 진행할 수 있습니다. 가격비교 상품도 가능합니다.</p></details>
-      <details><summary>수량과 기간은 어떻게 정하나요?</summary><p>상품 키워드와 검색량을 먼저 확인한 뒤 필요한 수량을 안내해 드립니다. 최소 1개·7일로 시작하고, 7일 단위로 연장합니다.</p></details>
-      <details><summary>대행사도 진행할 수 있나요?</summary><p>가능합니다. 대행사의 경우 단가와 수수료를 별도로 협의합니다.</p></details>
+      <details><summary>수량과 기간은 어떻게 정하나요?</summary><p>원하시는 수량만큼 접수하시면 됩니다. 1개당 7일 동안 하루 100건씩 진행하고, 7일 단위로 연장합니다.</p></details>
     </div>
 
     <div class="contact">
@@ -536,19 +535,8 @@
           <div class="agree-doc" hidden>
             <p><b>수집 목적</b> 문의 답변 및 상담 안내</p>
             <p><b>수집 항목</b> 이름, 연락처, 문의 내용</p>
-            <p><b>보유 기간</b> [보유 기간]</p>
+            <p><b>보유 기간</b> 문의일로부터 3년 (동의 철회 시 즉시 파기)</p>
             <p>동의를 거부할 수 있으나, 거부하면 문의 접수가 어렵습니다.</p>
-          </div>
-          <div class="agree-row">
-            <label class="agree"><input type="checkbox" name="third" value="y"> <span>(선택) 개인정보 제3자 제공 동의</span></label>
-            <button type="button" class="more-btn" aria-expanded="false">더보기</button>
-          </div>
-          <div class="agree-doc" hidden>
-            <p><b>제공받는 자</b> [제공받는 업체명]</p>
-            <p><b>제공 목적</b> 네이버 쇼핑 상품 유입 광고 상담 및 진행</p>
-            <p><b>제공 항목</b> 이름, 연락처, 문의 내용</p>
-            <p><b>보유 기간</b> [보유 기간]</p>
-            <p>동의하지 않아도 문의 접수는 가능합니다.</p>
           </div>
           <div class="agree-row">
             <label class="agree"><input type="checkbox" name="ad" value="y"> <span>(선택) 광고성 정보 수신 동의</span></label>
@@ -583,7 +571,7 @@
       <li><span>혜택</span><b>1개(7일) 700유입 → 1,400유입</b></li>
       <li><span>가격</span><b>28,000원 그대로 (VAT 별도)</b></li>
       <li><span>대상</span><b>바구니 첫 접수 고객</b></li>
-      <li><span>기간</span><b>[이벤트 기간]</b></li>
+      <li><span>기간</span><b id="evPeriod">2026년 12월 1일 ~ 12월 14일</b></li>
     </ul>
   </div>
   <div class="ev-act">
@@ -714,7 +702,7 @@ inq.onsubmit = async e => {
   try {
     const res = await fetch(window.HIGHER_FIREBASE.databaseURL + '/inquiry.json', {
       method: 'POST',
-      body: JSON.stringify({ name, phone, message, third: !!f.get('third'), ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
+      body: JSON.stringify({ name, phone, message, ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
     });
     if (!res.ok) throw new Error(res.status);
     inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
@@ -723,6 +711,18 @@ inq.onsubmit = async e => {
     say('접수에 실패했습니다. 잠시 후 다시 시도하거나 카카오톡으로 문의해 주세요.');
   } finally { btn.disabled = false; }
 };
+
+// 이벤트 기간: 2026-12-01부터 14일씩 끊은 구간 중 지금(한국 시간) 구간 + 마감까지 남은 날 자동 표시
+// (HTML 문구는 스크립트가 안 돌 때만 보임)
+(() => {
+  const DAY = 864e5, BASE = Date.UTC(2026, 11, 1), CYCLE = 14;
+  const day = Math.floor((Date.now() + 9 * 3600e3 - BASE) / DAY);      // 기준일부터 며칠째(한국 날짜)
+  const start = new Date(BASE + Math.floor(day / CYCLE) * CYCLE * DAY), end = new Date(start.getTime() + (CYCLE - 1) * DAY);
+  const md = d => `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
+  const left = CYCLE - 1 - (((day % CYCLE) + CYCLE) % CYCLE);
+  document.getElementById('evPeriod').innerHTML =
+    `${start.getUTCFullYear()}년 ${md(start)} ~ ${md(end)} <em class="dday">${left ? '마감 D-' + left : '오늘 마감'}</em>`;
+})();
 
 // 이벤트 팝업: '오늘 하루 보지 않기'는 이 브라우저에만 날짜로 저장
 const ev = document.getElementById('event'), today = new Date().toISOString().slice(0, 10);
