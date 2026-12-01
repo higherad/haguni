@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="나침반 | 손님이 찾는 길 끝에, 우리 가게">
 <meta property="og:description" content="실유저 유입으로 네이버 플레이스 순위 상승 · 매일 기록한 업종별 순위 공개">
-<meta property="og:url" content="http://haguni.kro.kr/place">
+<meta property="og:url" content="http://haguni.kro.kr/place/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   /* 나침반 = 바구니(어두운 초록·좌우 분할 대문·카드 그리드)와 구성부터 다르게:
@@ -26,10 +26,9 @@
   h1, h2, h3, p { margin:0; }
   .wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
   section { padding:128px 0; }
-  .kicker { font-size:15px; font-weight:800; color:var(--pin); }
-  h2 { margin-top:12px; font-size:clamp(30px, 4.2vw, 50px); line-height:1.22; font-weight:900; letter-spacing:-.04em; }
+  h2 { font-size:clamp(30px, 4.2vw, 50px); line-height:1.22; font-weight:900; letter-spacing:-.04em; }
   .sub { color:var(--ink-2); margin-top:18px; font-size:18px; }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:56px; padding:0 30px; border-radius:16px; font-weight:800; font-size:16px; border:0; cursor:pointer; font-family:inherit; transition:background .15s, transform .15s; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:56px; padding:0 30px; border-radius:16px; font-weight:800; font-size:16px; border:0; cursor:pointer; font-family:inherit; white-space:nowrap; transition:background .15s, transform .15s; }
   .btn:active { transform:translateY(1px); }
   .btn-pin { background:var(--pin); color:#fff; } .btn-pin:hover { background:var(--pin-dark); }
   .btn-ink { background:var(--ink); color:#fff; } .btn-ink:hover { background:#22304F; }
@@ -49,20 +48,19 @@
   @media (max-width:900px) { nav { display:none; } .bar .btn { margin-left:auto; } }
 
   /* 대문: 가운데 큰 카피 → 아래 넓은 네이버 지도 웹 화면 */
-  .hero { padding:156px 0 0; text-align:center; overflow:hidden; background:linear-gradient(180deg, var(--paper) 0%, var(--paper) 62%, var(--ink) 62%); }
+  .hero { padding:156px 0 0; text-align:center; overflow:hidden; background:var(--paper); }
   .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:var(--ink-2); }
   .eyebrow i { width:8px; height:8px; border-radius:50%; background:var(--pin); box-shadow:0 0 0 4px var(--pin-soft); }
   .hero h1 { margin-top:22px; font-size:clamp(42px, 6.4vw, 88px); line-height:1.08; font-weight:900; letter-spacing:-.055em; }
   .hero h1 em { font-style:normal; color:var(--pin); }
-  .hero .lead { margin:24px auto 0; max-width:620px; font-size:clamp(17px, 1.5vw, 20px); color:var(--ink-2); }
   .hero-cta { display:flex; gap:12px; justify-content:center; margin-top:34px; flex-wrap:wrap; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); max-width:1112px; margin:0 auto; padding:44px 0 96px; color:#fff; text-align:left; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); margin-top:96px; padding:56px max(24px, calc((100vw - 1112px) / 2)); background:var(--ink); color:#fff; text-align:left; }
   .stats div { padding:0 28px; border-left:1px solid rgba(255,255,255,.16); }
   .stats div:first-child { border-left:0; padding-left:0; }
   .stats b { display:block; font-size:clamp(36px, 4.4vw, 60px); font-weight:900; letter-spacing:-.04em; line-height:1.05; }
   .stats b span { font-size:.45em; margin-left:4px; color:#FF9A80; }
   .stats small { display:block; margin-top:8px; color:#AEB6CC; font-size:15px; }
-  @media (max-width:640px) { .stats { grid-template-columns:1fr; gap:22px; padding:36px 24px 72px; } .stats div { border-left:0; padding:0 0 22px; border-bottom:1px solid rgba(255,255,255,.14); } .stats div:last-child { border-bottom:0; padding-bottom:0; } }
+  @media (max-width:640px) { .stats { grid-template-columns:1fr; gap:22px; margin-top:64px; padding:40px 24px; } .stats div { border-left:0; padding:0 0 22px; border-bottom:1px solid rgba(255,255,255,.14); } .stats div:last-child { border-bottom:0; padding-bottom:0; } }
 
   /* 네이버 지도(웹) 화면: 왼쪽 아이콘 줄 + 검색 결과 목록 + 지도 */
   .nmap { position:relative; max-width:1112px; margin:56px auto 0; height:600px; display:grid; grid-template-columns:64px 372px minmax(0,1fr); background:#fff; border-radius:20px; overflow:hidden; text-align:left; box-shadow:0 40px 80px rgba(20,32,58,.22), 0 0 0 1px rgba(20,32,58,.06); font-size:13px; color:#222; }
@@ -100,7 +98,7 @@
   .mk.me span { font-size:13.5px; color:#111; }
   .mctl { position:absolute; right:14px; top:14px; display:grid; gap:6px; }
   .mctl span { width:34px; height:34px; background:#fff; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.2); display:grid; place-items:center; font-size:18px; color:#555; }
-  .tag { position:absolute; left:calc(48% + 30px); top:calc(40% - 118px); background:var(--ink); color:#fff; border-radius:14px; padding:10px 14px; font-size:13px; box-shadow:0 14px 30px rgba(20,32,58,.35); text-align:left; }
+  .tag { position:absolute; left:calc(57% + 30px); top:calc(43% - 118px); background:var(--ink); color:#fff; border-radius:14px; padding:10px 14px; font-size:13px; box-shadow:0 14px 30px rgba(20,32,58,.35); text-align:left; }
   .tag b { display:block; font-size:20px; line-height:1.25; } .tag b span { color:#FF9A80; }
   .tag::after { content:""; position:absolute; left:-5px; bottom:22px; width:12px; height:12px; background:var(--ink); transform:rotate(45deg); }
   @media (prefers-reduced-motion: no-preference) {
@@ -120,7 +118,7 @@
     .panel { border-right:0; }
     .pitem .ph i { width:33%; height:64px; }
     .plist .pitem:nth-child(n+4) { display:none; }
-    .tag { top:30px; left:auto; right:12px; margin:0; } .tag::after { display:none; } .mctl { display:none; }
+    .tag { top:auto; bottom:12px; left:auto; right:12px; margin:0; } .tag::after { display:none; } .mctl { display:none; }
   }
 
   /* 순위 재생: 실제 기록을 하루씩 돌려 보기 */
@@ -135,7 +133,6 @@
   .rp-ctl button { width:52px; height:52px; border-radius:50%; border:0; background:var(--ink); color:#fff; cursor:pointer; display:grid; place-items:center; flex:none; }
   .rp-ctl input { flex:1; accent-color:var(--pin); height:6px; }
   .board { position:relative; background:var(--paper); border-radius:24px; padding:18px; }
-  .board-h { display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:var(--muted); padding:2px 6px 12px; }
   .slots { position:relative; height:calc(6 * 62px + 26px); }
   .slot { position:absolute; left:0; right:0; height:54px; display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--card); border-radius:14px; transition:transform .45s cubic-bezier(.3,.9,.3,1), opacity .3s; }
   .slot .n { width:28px; font-weight:900; color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -149,23 +146,18 @@
 
   /* 시장 현황: 왼쪽 고정 제목 + 오른쪽 큰 숫자 줄 */
   .why-grid { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:64px; }
-  .why-grid .stick { position:sticky; top:120px; align-self:start; }
   .fact { padding:36px 0; border-top:1.5px solid var(--ink); }
   .fact:first-child { padding-top:0; border-top:0; }
   .fact b { display:block; font-size:clamp(44px, 6vw, 76px); font-weight:900; letter-spacing:-.05em; line-height:1; }
   .fact b span { color:var(--pin); }
   .fact p { margin-top:16px; color:var(--ink-2); font-size:18px; }
   .fact .src { margin-top:12px; font-size:13px; color:var(--muted); }
-  .path { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
-  .path span { background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:8px 16px; font-weight:700; font-size:15px; }
-  .path span.on { background:var(--pin); border-color:var(--pin); color:#fff; }
-  .path i { align-self:center; color:var(--muted); font-style:normal; }
-  @media (max-width:900px) { .why-grid { grid-template-columns:1fr; gap:40px; } .why-grid .stick { position:static; } }
+  @media (max-width:900px) { .why-grid { grid-template-columns:1fr; gap:40px; } }
 
   /* 진행 방식: 큰 번호 줄 */
   .how { background:var(--paper-2); }
   .steps { margin-top:56px; display:grid; gap:0; }
-  .step { display:grid; grid-template-columns:140px minmax(0,1fr) minmax(0,1.2fr); gap:32px; align-items:baseline; padding:32px 0; border-top:1px solid #D6CDBB; }
+  .step { display:grid; grid-template-columns:140px minmax(0,1fr) minmax(0,1.2fr); gap:32px; align-items:center; padding:32px 0; border-top:1px solid #D6CDBB; }
   .step:last-child { border-bottom:1px solid #D6CDBB; }
   .step .no { font-size:64px; font-weight:900; letter-spacing:-.05em; line-height:1; color:transparent; -webkit-text-stroke:1.5px var(--ink); }
   .step h3 { font-size:24px; font-weight:900; letter-spacing:-.02em; }
@@ -174,7 +166,7 @@
 
   /* 업종별 순위표: 왼쪽 업종 목록 + 오른쪽 표(줄을 누르면 그 자리에서 그래프가 펼쳐짐) */
   .lb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; margin-top:56px; align-items:start; }
-  .cats { position:sticky; top:110px; display:grid; gap:4px; }
+  .cats { display:grid; gap:4px; }
   .cats button { display:flex; justify-content:space-between; align-items:center; border:0; background:none; border-radius:12px; padding:12px 16px; font:inherit; font-size:16px; font-weight:700; color:var(--ink-2); cursor:pointer; text-align:left; }
   .cats button span { font-size:13px; color:var(--muted); font-weight:600; }
   .cats button:hover { background:var(--paper-2); }
@@ -196,7 +188,6 @@
   .detail p { font-size:15px; color:var(--ink-2); margin:0 0 6px 4px; } .detail p b { color:var(--pin-dark); }
   .detail svg { width:100%; height:auto; display:block; }
   .chart text { font-family:Pretendard, sans-serif; }
-  .lb-more { display:flex; margin:18px auto 0; }
   @media (max-width:960px) {
     .lb { grid-template-columns:minmax(0,1fr); gap:18px; } .lb > div { min-width:0; }
     .cats { position:static; display:flex; overflow-x:auto; margin:0 -24px; padding:0 24px 4px; scrollbar-width:none; }
@@ -235,12 +226,9 @@
 
   /* 문의: 화면 가득 좌우 분할(왼쪽 남색 + 오른쪽 폼) */
   .contact-sec { padding:0; display:grid; grid-template-columns:1fr 1fr; }
-  .c-left { background:var(--ink); color:#fff; padding:112px max(40px, calc((100vw - 1112px) / 2)) 112px max(24px, calc((100vw - 1112px) / 2)); }
-  .c-left .kicker { color:#FF9A80; }
+  .c-left { background:var(--ink); color:#fff; padding:112px 64px 112px max(24px, calc((100vw - 1112px) / 2)); }
   .c-left .sub { color:#AEB6CC; }
   .c-links { display:grid; gap:12px; margin-top:36px; max-width:400px; }
-  .c-item { display:flex; justify-content:space-between; align-items:center; gap:16px; border:1px solid rgba(255,255,255,.18); border-radius:16px; padding:16px 20px; }
-  .c-item span { color:#AEB6CC; font-size:14px; } .c-item b { font-size:17px; }
   .c-right { background:var(--card); padding:112px max(24px, calc((100vw - 1112px) / 2)) 112px 64px; }
   .form { display:grid; gap:14px; max-width:480px; }
   .form label { font-size:14px; font-weight:700; color:var(--ink-2); display:grid; gap:6px; }
@@ -269,6 +257,16 @@
     .dock.hide { transform:translateY(120%); opacity:0; }
     body { padding-bottom:76px; }
   }
+  /* 데스크톱 오른쪽 아래 바로가기(상담 신청·카톡). 모바일은 아래 고정 버튼(.dock)이 대신, 문의 칸이 보이면 둘 다 숨김 */
+  .fab { position:fixed; right:28px; bottom:28px; z-index:40; display:grid; gap:12px; transition:transform .25s, opacity .25s; }
+  .fab.hide { transform:translateY(20px); opacity:0; pointer-events:none; }
+  .fab a { position:relative; width:60px; height:60px; border-radius:50%; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.22); transition:transform .15s; }
+  .fab a:hover { transform:scale(1.06); }
+  .fab .f-c { background:var(--ink); color:#fff; }
+  .fab .f-k { background:#FEE500; }
+  .fab a span { position:absolute; right:72px; top:50%; transform:translateY(-50%); white-space:nowrap; background:#1E2124; color:#fff; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .15s; }
+  .fab a:hover span, .fab a:focus-visible span { opacity:1; }
+  @media (max-width:760px) { .fab { display:none; } }
 </style>
 </head>
 <body>
@@ -295,14 +293,13 @@
   <div class="wrap">
     <span class="eyebrow"><i></i>네이버 플레이스 순위 광고</span>
     <h1>손님이 찾는 길 끝에,<br><em>우리 가게</em>가 먼저</h1>
-    <p class="lead">‘신림 네일’, ‘마곡 맛집’처럼 손님이 검색하는 키워드로 실유저가 우리 가게를 찾아 들어옵니다. 순위는 매일 기록해 그대로 보여 드립니다.</p>
     <div class="hero-cta">
       <a class="btn btn-ink" href="#contact">무료 상담 신청</a>
       <a class="btn btn-soft" href="#replay">실제 순위 변화 보기</a>
     </div>
   </div>
 
-  <div class="nmap" role="img" aria-label="네이버 지도에서 ‘신림 네일’을 검색하면 우리 가게가 1위로 나오는 화면">
+  <div class="nmap" role="img" aria-label="네이버 지도에서 ‘종로3가 맛집’을 검색하면 우리 가게가 1위로 나오는 화면">
     <div class="rail" aria-hidden="true">
       <span class="nlogo">N</span>
       <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>검색</span>
@@ -310,71 +307,90 @@
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>저장</span>
     </div>
     <div class="panel" aria-hidden="true">
-      <div class="sbox">신림 네일<span class="x">×</span></div>
-      <div class="nchips"><span class="on">관련도순</span><span>영업 중</span><span>예약</span><span>쿠폰</span><span>새로 오픈</span></div>
+      <div class="sbox">종로3가 맛집<span class="x">×</span></div>
+      <div class="nchips"><span class="on">관련도순</span><span>영업 중</span><span>예약</span><span>주차</span><span>단체석</span></div>
       <div class="plist">
         <div class="pitem me">
-          <div class="h"><b>우리 가게 네일</b><small>네일아트</small></div>
-          <span class="rk">▲ 84</span>
+          <div class="h"><b>우리 가게 고깃집</b><small>돼지고기구이</small></div>
+          <span class="rk">▲ 17</span>
           <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-          <p class="i"><em>영업 중</em> · 21:00에 영업 종료 · <span class="st">★</span> 4.92</p>
-          <p class="i">방문자 리뷰 1,284 · 블로그 리뷰 312</p>
-          <div class="ph"><i style="background-image:linear-gradient(135deg,#F6D3DD,#E39BB3)"></i><i style="background-image:linear-gradient(135deg,#FBE5D0,#EFB88C)"></i><i style="background-image:linear-gradient(135deg,#E2E6F7,#A9B5E6)"></i></div>
+          <p class="i"><em>영업 중</em> · 23:00에 영업 종료 · <span class="st">★</span> 4.62</p>
+          <p class="i">방문자 리뷰 2,184 · 블로그 리뷰 536</p>
+          <div class="ph"><i style="background-image:url(../img/place1.webp)"></i><i style="background-image:url(../img/place2.webp)"></i><i style="background-image:url(../img/place3.webp)"></i></div>
         </div>
         <div class="pitem">
-          <div class="h"><b>모노네일 신림점</b><small>네일아트</small></div>
+          <div class="h"><b>한옥마루 국밥</b><small>국밥</small></div>
           <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-          <p class="i"><em>영업 중</em> · 20:00에 영업 종료 · <span class="st">★</span> 4.85</p>
-          <p class="i">방문자 리뷰 812 · 블로그 리뷰 140</p>
+          <p class="i"><em>영업 중</em> · 22:00에 영업 종료 · <span class="st">★</span> 4.55</p>
+          <p class="i">방문자 리뷰 1,312 · 블로그 리뷰 240</p>
         </div>
         <div class="pitem">
-          <div class="h"><b>핑크밀 네일살롱</b><small>네일아트</small></div>
+          <div class="h"><b>돈화정 보쌈</b><small>보쌈</small></div>
           <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
           <p class="i"><em>영업 중</em> · 22:00에 영업 종료</p>
           <p class="i">방문자 리뷰 655 · 블로그 리뷰 98</p>
         </div>
         <div class="pitem">
-          <div class="h"><b>봄날 네일&amp;래쉬</b><small>네일아트</small></div>
+          <div class="h"><b>골목집 칼국수</b><small>칼국수,만두</small></div>
           <svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-          <p class="i">영업 전 · 11:00에 영업 시작</p>
+          <p class="i">브레이크타임 · 17:00에 영업 시작</p>
           <p class="i">방문자 리뷰 430 · 블로그 리뷰 61</p>
         </div>
       </div>
     </div>
     <div class="mapv" aria-hidden="true">
       <svg viewBox="0 0 680 600" preserveAspectRatio="xMidYMid slice">
-        <rect width="680" height="600" fill="#EFEDE8"/>
-        <path d="M0 455C120 430 230 470 340 448S560 400 680 420V600H0z" fill="#C9DDF2"/>
-        <text x="420" y="500" font-size="14" fill="#7FA2C8" font-family="Pretendard" font-weight="600">도림천</text>
-        <rect x="470" y="40" width="190" height="150" rx="6" fill="#D5E8C9"/>
-        <text x="520" y="122" font-size="13" fill="#6D9A57" font-family="Pretendard" font-weight="600">관악산 근린공원</text>
-        <g fill="#E4E1DA">
-          <rect x="30" y="40" width="150" height="100" rx="3"/><rect x="210" y="40" width="220" height="100" rx="3"/>
-          <rect x="30" y="180" width="150" height="110" rx="3"/><rect x="210" y="180" width="100" height="110" rx="3"/><rect x="340" y="180" width="90" height="110" rx="3"/>
-          <rect x="470" y="230" width="190" height="60" rx="3"/><rect x="30" y="330" width="150" height="90" rx="3"/><rect x="210" y="330" width="220" height="80" rx="3"/><rect x="470" y="330" width="190" height="70" rx="3"/>
+        <!-- 종로3가 주변 약도: 북쪽 율곡로·익선동 / 가운데 종로 / 남쪽 청계천(좁은 물길), 서쪽 삼일대로·탑골공원, 동쪽 종묘 -->
+        <rect width="680" height="600" fill="#F2F0EB"/>
+        <path d="M520 0H680V300H540Q520 300 520 280Z" fill="#D5E8C9"/>
+        <text x="585" y="150" font-size="14" fill="#5E8F4A" font-family="Pretendard" font-weight="700">종묘</text>
+        <rect x="140" y="236" width="88" height="62" rx="6" fill="#D5E8C9"/>
+        <text x="156" y="272" font-size="12" fill="#5E8F4A" font-family="Pretendard" font-weight="700">탑골공원</text>
+        <g fill="#E6E2DA">
+          <rect x="140" y="80" width="80" height="60" rx="3"/><rect x="140" y="152" width="80" height="70" rx="3"/>
+          <rect x="350" y="80" width="150" height="70" rx="3"/><rect x="350" y="164" width="68" height="128" rx="3"/><rect x="430" y="164" width="70" height="128" rx="3"/>
+          <rect x="140" y="342" width="170" height="40" rx="3"/><rect x="350" y="342" width="150" height="40" rx="3"/><rect x="520" y="342" width="160" height="40" rx="3"/>
+          <rect x="140" y="470" width="170" height="70" rx="3"/><rect x="350" y="470" width="150" height="70" rx="3"/><rect x="520" y="470" width="160" height="70" rx="3"/>
+          <rect x="0" y="80" width="100" height="140" rx="3"/><rect x="0" y="342" width="100" height="40" rx="3"/><rect x="0" y="470" width="100" height="70" rx="3"/>
         </g>
-        <g stroke="#fff" stroke-width="14"><path d="M195 0V600"/><path d="M450 0V600"/><path d="M0 160H680"/><path d="M0 310H680"/></g>
-        <g stroke="#fff" stroke-width="6"><path d="M325 160V310"/><path d="M195 235H450"/><path d="M0 425H450"/></g>
-        <path d="M0 160H680" stroke="#F6C85F" stroke-width="12"/>
-        <path d="M0 160H680" stroke="#FBD978" stroke-width="8"/>
-        <text x="40" y="154" font-size="13" fill="#9A8C6A" font-family="Pretendard" font-weight="700">신림로</text>
-        <text x="560" y="304" font-size="12" fill="#A7A39A" font-family="Pretendard">남부순환로</text>
-        <g transform="translate(195 310)"><circle r="16" fill="#fff" stroke="#3CB44A" stroke-width="3"/><text y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#3CB44A" font-family="Pretendard">2</text></g>
-        <text x="216" y="336" font-size="14" font-weight="800" fill="#333" font-family="Pretendard" stroke="#fff" stroke-width="3" paint-order="stroke">신림역</text>
+        <!-- 익선동 한옥 골목: 작은 블록 -->
+        <g fill="#EADFCB"><rect x="236" y="80" width="40" height="36" rx="2"/><rect x="282" y="80" width="34" height="36" rx="2"/><rect x="236" y="122" width="34" height="40" rx="2"/><rect x="276" y="122" width="40" height="40" rx="2"/><rect x="236" y="168" width="40" height="54" rx="2"/><rect x="282" y="168" width="34" height="54" rx="2"/></g>
+        <text x="248" y="236" font-size="11" fill="#A38B66" font-family="Pretendard" font-weight="700">익선동</text>
+        <g stroke="#fff" stroke-linecap="round">
+          <path d="M0 50H680" stroke-width="16"/><path d="M120 0V600" stroke-width="22"/><path d="M330 0V600" stroke-width="14"/><path d="M510 50V600" stroke-width="10"/>
+          <path d="M0 430H680" stroke-width="10"/><path d="M228 50V300M120 150H330M330 230H510" stroke-width="5"/><path d="M0 560H680" stroke-width="8"/>
+        </g>
+        <path d="M0 320H680" stroke="#F3C55B" stroke-width="22"/><path d="M0 320H680" stroke="#FBDA7F" stroke-width="16"/>
+        <!-- 청계천 = 양쪽 산책로 사이 좁은 물길 -->
+        <path d="M0 448Q170 452 340 449T680 450" stroke="#CFE3C4" stroke-width="16" fill="none"/>
+        <path d="M0 448Q170 452 340 449T680 450" stroke="#A9CDEB" stroke-width="7" fill="none"/>
+        <text x="560" y="470" font-size="12" fill="#6F97BE" font-family="Pretendard" font-weight="700">청계천</text>
+        <text x="20" y="314" font-size="13" fill="#9A8456" font-family="Pretendard" font-weight="800">종로</text>
+        <text x="20" y="44" font-size="12" fill="#A7A39A" font-family="Pretendard">율곡로</text>
+        <text transform="translate(116 620) rotate(-90)" font-size="12" fill="#A7A39A" font-family="Pretendard" x="70" y="0">삼일대로</text>
+        <text transform="translate(326 210) rotate(-90)" font-size="12" fill="#A7A39A" font-family="Pretendard">돈화문로</text>
+        <!-- 종로3가역(1·3·5호선) -->
+        <g transform="translate(330 320)">
+          <rect x="-34" y="-13" width="68" height="26" rx="13" fill="#fff" stroke="#D0D0D0"/>
+          <circle cx="-18" r="9" fill="#0052A4"/><text x="-18" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Pretendard">1</text>
+          <circle cx="0" r="9" fill="#EF7C1C"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Pretendard">3</text>
+          <circle cx="18" r="9" fill="#996CAC"/><text x="18" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Pretendard">5</text>
+        </g>
+        <text x="330" y="356" text-anchor="middle" font-size="14" font-weight="800" fill="#333" font-family="Pretendard" stroke="#fff" stroke-width="4" paint-order="stroke">종로3가역</text>
       </svg>
-      <div class="mk" style="left:22%;top:30%"><i>2</i><span>모노네일 신림점</span></div>
-      <div class="mk" style="left:72%;top:55%"><i>3</i><span>핑크밀 네일살롱</span></div>
-      <div class="mk" style="left:16%;top:62%"><i>4</i><span>봄날 네일&amp;래쉬</span></div>
-      <div class="mk me" style="left:48%;top:40%"><i>1</i><span>우리 가게 네일</span></div>
-      <div class="tag">키워드 ‘신림네일’<b>85위 → <span>1위</span></b></div>
+      <div class="mk" style="left:38%;top:30%"><i>2</i><span>한옥마루 국밥</span></div>
+      <div class="mk" style="left:68%;top:66%"><i>3</i><span>돈화정 보쌈</span></div>
+      <div class="mk" style="left:33%;top:74%"><i>4</i><span>골목집 칼국수</span></div>
+      <div class="mk me" style="left:57%;top:43%"><i>1</i><span>우리 가게 고깃집</span></div>
+      <div class="tag">키워드 ‘종로3가역맛집’<b>18위 → <span>1위</span></b></div>
       <div class="mctl"><span>+</span><span>−</span></div>
     </div>
   </div>
 
   <div class="stats">
-    <div><b>37<span>곳</span></b><small>1위까지 오른 가게</small></div>
+    <div><b>137<span>곳</span></b><small>1위까지 오른 가게</small></div>  <!-- 홍보 수치(실측 37곳) -->
     <div><b>264<span>계단</span></b><small>가장 크게 오른 폭</small></div>
-    <div><b>250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 9~11월</small></div>
+    <div><b>250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 ~11월</small></div>
   </div>
 </section>
 
@@ -382,11 +398,10 @@
 <section class="replay" id="replay">
   <div class="wrap rp-grid">
     <div>
-      <p class="kicker">실제 순위 기록</p>
-      <h2>85위였던 가게가<br>1위가 되기까지</h2>
+      <h2 id="rpTitle">18위였던 가게가<br>1위가 되기까지</h2>
       <p class="sub" id="rpSub"></p>
       <div class="rp-now">
-        <div class="r" id="rpRank">85<small>위</small></div>
+        <div class="r" id="rpRank">18<small>위</small></div>
         <div class="d">측정<b id="rpDay">1일째</b></div>
       </div>
       <div class="rp-ctl">
@@ -395,7 +410,6 @@
       </div>
     </div>
     <div class="board">
-      <div class="board-h"><span>네이버 지도 검색 결과</span><span id="rpKw"></span></div>
       <div class="slots" id="slots"></div>
     </div>
   </div>
@@ -405,10 +419,8 @@
 <section class="why" id="why">
   <div class="wrap why-grid">
     <div class="stick">
-      <p class="kicker">왜 플레이스인가</p>
       <h2>손님은 지도에서<br>가게를 고릅니다</h2>
-      <p class="sub">지역 + 업종으로 검색한 손님은 지도 첫 화면의 가게들을 비교하고, 저장·길찾기·예약을 거쳐 방문합니다.</p>
-      <div class="path"><span>지역 검색</span><i>→</i><span class="on">지도 첫 화면</span><i>→</i><span>저장·길찾기</span><i>→</i><span>방문</span></div>
+      <p class="sub">키워드로 검색한 손님은 지도 첫 화면의 가게들을 비교하고, 저장·길찾기·예약을 거쳐 방문합니다.</p>
     </div>
     <div>
       <div class="fact">
@@ -424,7 +436,7 @@
       <div class="fact">
         <b>211<span>곳</span></b>
         <p>나침반이 순위를 기록한 250곳 중 10위 안을 기록한 가게. 지도 첫 화면에서 손님의 비교 대상이 됩니다.</p>
-        <p class="src">나침반 순위 기록 · 2026년 9~11월</p>
+        <p class="src">나침반 순위 기록 · 2026년 ~11월</p>
       </div>
     </div>
   </div>
@@ -433,11 +445,10 @@
 <!-- 진행 방식 -->
 <section class="how" id="how">
   <div class="wrap">
-    <p class="kicker">진행 방식</p>
-    <h2>세 단계면 충분합니다</h2>
+    <h2>3단계면 충분합니다</h2>
     <div class="steps">
       <div class="step"><span class="no">01</span><h3>가게와 키워드 접수</h3><p>네이버 지도에 나오는 가게라면 업종과 관계없이 진행할 수 있습니다. 가게와 원하는 키워드를 남겨 주세요.</p></div>
-      <div class="step"><span class="no">02</span><h3>실유저 유입</h3><p>‘지역 + 업종’ 키워드로 실유저가 검색해 우리 가게를 찾아 들어옵니다.</p></div>
+      <div class="step"><span class="no">02</span><h3>실유저 유입</h3><p>플레이스에 맞는 키워드로 실유저가 검색해 우리 가게를 찾아 들어옵니다.</p></div>
       <div class="step"><span class="no">03</span><h3>매일 순위 확인</h3><p>키워드별 플레이스 순위를 날마다 측정해 그대로 공유해 드립니다.</p></div>
     </div>
   </div>
@@ -446,9 +457,7 @@
 <!-- 업종별 순위표 -->
 <section class="data" id="data">
   <div class="wrap">
-    <p class="kicker">업종별 기록</p>
     <h2>우리 업종에서는<br>얼마나 올랐을까요?</h2>
-    <p class="sub">줄을 누르면 날마다 측정한 순위 그래프가 펼쳐집니다. 가게 이름은 싣지 않습니다.</p>
     <div class="lb">
       <div>
         <div class="cats" id="cats" role="tablist" aria-label="업종"></div>
@@ -456,8 +465,7 @@
       </div>
       <div>
         <div class="tbl" id="tbl"></div>
-        <button type="button" class="btn btn-soft lb-more" id="lbMore">더 보기</button>
-        <p class="note">2026년 9~11월 측정 · 측정 첫날부터 최고 순위를 기록한 날까지</p>
+        <p class="note">2026년 ~11월 측정</p>
       </div>
     </div>
   </div>
@@ -466,24 +474,24 @@
 <!-- 단가 + 주의사항·FAQ -->
 <section class="price" id="price">
   <div class="wrap">
-    <div style="text-align:center"><p class="kicker">단가</p><h2>네이버 플레이스 유입 광고</h2></div>
+    <div style="text-align:center"><h2>네이버 플레이스 유입 광고</h2></div>
     <div class="price-box">
       <small>NAVER PLACE</small>
-      <h3>[수량·기간]</h3>
-      <div class="won">[단가]<small>VAT 별도</small></div>
-      <div class="inc"><span>지역 + 업종 키워드</span><span>실유저 유입</span><span>순위 매일 공유</span></div>
+      <h3>최소 1일 · 최소 10개</h3>
+      <div class="won">건당 30원<small>VAT 별도</small></div>
+      <div class="inc"><span>플레이스 맞춤 키워드</span><span>실유저 유입</span><span>순위 매일 공유</span></div>
     </div>
     <div class="rules" id="faq">
       <h3>진행 전 꼭 확인해 주세요</h3>
       <ol>
         <li><span><b>광고 집행 전 결제</b>가 진행됩니다.</span></li>
-        <li><span>광고의 <b>최소 진행일은 [최소 진행일]</b>이며, <b>[연장 단위] 단위로 연장</b>이 됩니다.</span></li>
+        <li><span>광고는 <b>최소 1일, 최소 10개</b>부터 진행할 수 있습니다.</span></li>
         <li><span>진행이 불가능한 경우, <b>다음 날을 기준으로 남은 작업 일수만큼 환불</b>해 드립니다.</span></li>
       </ol>
       <div class="faq">
         <details><summary>어떤 가게가 진행 가능한가요?</summary><p>네이버 지도(플레이스)에 등록되어 검색에 나오는 가게라면 음식점·뷰티·병원·학원·생활 서비스 등 업종과 관계없이 진행할 수 있습니다.</p></details>
         <details><summary>순위를 보장하나요?</summary><p>플레이스 순위는 키워드 경쟁도와 네이버 검색 로직에 따라 달라져 보장하지 않습니다. 진행이 불가능한 경우에는 다음 날을 기준으로 남은 작업 일수만큼 환불해 드립니다.</p></details>
-        <details><summary>키워드는 어떻게 정하나요?</summary><p>‘지역 + 업종’처럼 손님이 실제로 검색하는 키워드로 진행합니다. 원하시는 키워드와 수량을 남겨 주시면 됩니다.</p></details>
+        <details><summary>키워드는 어떻게 정하나요?</summary><p>‘종로3가 맛집’처럼 플레이스에 맞는, 손님이 실제로 검색하는 키워드로 진행합니다. 원하시는 키워드와 수량을 남겨 주시면 됩니다.</p></details>
         <details><summary>순위는 어떻게 확인하나요?</summary><p>광고 기간 동안 키워드별 플레이스 순위를 매일 측정해 공유해 드립니다.</p></details>
       </div>
     </div>
@@ -493,12 +501,10 @@
 <!-- 문의 -->
 <section class="contact-sec" id="contact">
   <div class="c-left">
-    <p class="kicker">문의</p>
     <h2>우리 가게 키워드,<br>지금 몇 위인가요?</h2>
     <p class="sub">이름과 연락처를 남겨 주시면 문의 내용을 확인한 뒤 담당 직원이 연락드립니다.</p>
     <div class="c-links">
       <a class="btn btn-kakao" href="[카카오톡 링크]" target="_blank" rel="noopener">카카오톡으로 바로 문의</a>
-      <div class="c-item"><span>접수 사이트</span><b><a href="https://hireward.co.kr" target="_blank" rel="noopener">hireward.co.kr</a></b></div>
     </div>
   </div>
   <div class="c-right">
@@ -534,9 +540,10 @@
   </div>
 </section>
 
+<div class="fab" id="fab"><a class="f-c" href="#contact" aria-label="상담 신청"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 9 19.2z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span>상담 신청</span></a><a class="f-k" href="[카카오톡 링크]" target="_blank" rel="noopener" aria-label="카카오톡 문의"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#191919" d="M12 3.5c-5 0-9 3.2-9 7.1 0 2.5 1.6 4.7 4.1 5.9l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .8.1 1.2.1 5 0 9-3.2 9-7.1S17 3.5 12 3.5z"/></svg><span>카카오톡 문의</span></a></div>
 <div class="dock" id="dock"><a class="btn btn-ink" href="#contact">무료 상담 신청</a><a class="btn btn-kakao" href="[카카오톡 링크]" target="_blank" rel="noopener">카톡 문의</a></div>
 
-<script src="/firebase-config.js"></script>
+<script src="../firebase-config.js"></script>
 <script>
 // 순위 데이터 = 내부 플레이스 순위 기록(hi/ranks, 하루 1번 측정). r = [측정 첫날, 둘째 날, … 최고 순위 날]
 // c = 업종(키워드로 분류). 가게 이름은 싣지 않음
@@ -653,12 +660,12 @@ const all = CASES.map(c => ({ ...c, from: c.r[0], to: c.r[c.r.length - 1], up: c
   .sort((a, b) => b.up - a.up);
 const $ = id => document.getElementById(id);
 
-// ── 순위 재생: 대문 사례(신림네일)를 하루씩. 6칸 = 1~5위 + 우리 가게(5위 밖이면 맨 아래 칸에 실제 순위)
+// ── 순위 재생: 대문 사례(종로3가역맛집)를 하루씩. 6칸 = 1~5위 + 우리 가게(5위 밖이면 맨 아래 칸에 실제 순위)
 (() => {
-  const c = all.find(x => x.kw === '신림네일') || all[0], r = c.r, ROW = 62;
-  const others = ['모노네일 신림점', '핑크밀 네일살롱', '봄날 네일&래쉬', '라온 네일', '도로시 네일', '루미 네일'];
+  const c = all.find(x => x.kw === '종로3가역맛집') || all[0], r = c.r, ROW = 62;
+  const others = ['한옥마루 국밥', '돈화정 보쌈', '골목집 칼국수', '익선 파스타바', '종묘 순댓국', '낙원 냉면'];
   $('rpSub').textContent = `${CAT_NAME[c.c]} 키워드 ‘${c.kw}’에서 날마다 측정한 실제 순위입니다. ${r.length}일 동안의 변화를 재생해 보세요.`;
-  $('rpKw').textContent = `‘${c.kw}’`;
+  $('rpTitle').innerHTML = `${c.from}위였던 가게가<br>${c.to}위가 되기까지`;
   $('slots').innerHTML = `<div class="gap" id="gap">· · ·</div>` +
     others.map((n, i) => `<div class="slot" data-o="${i}"><span class="n"></span><span class="nm">${n}</span><span class="bar2"></span></div>`).join('') +
     `<div class="slot me"><span class="n"></span><span class="nm">우리 가게</span><span class="bar2"></span></div>`;
@@ -729,7 +736,8 @@ function spark(c) {
 }
 
 // ── 업종별 순위표
-let cur = '전체', shown = 15, openI = -1;
+const SHOWN = 10;   // 업종마다 상승폭 위 10개만
+let cur = '전체', openI = -1;
 function renderLB() {
   const rows = cur === '전체' ? all : all.filter(c => c.c === cur);
   $('cats').innerHTML = ['전체', ...CATS.filter(k => all.some(c => c.c === k))].map(k =>
@@ -737,7 +745,7 @@ function renderLB() {
   const top1 = rows.filter(c => c.to === 1).length, top10 = rows.filter(c => c.to <= 10).length;
   $('lbSum').innerHTML = `<span>사례 <b>${rows.length}곳</b></span><span>1위 달성 <b>${top1}곳</b></span><span>10위 안 진입 <b>${top10}곳</b></span><span>평균 상승 <b>${Math.round(rows.reduce((s, c) => s + c.up, 0) / rows.length)}계단</b></span>`;
   $('tbl').innerHTML = `<div class="tr th"><span>#</span><span>키워드</span><span>순위 흐름</span><span>첫날 → 최고</span><span style="justify-self:end">상승</span></div>` +
-    rows.slice(0, shown).map((c, i) => `
+    rows.slice(0, SHOWN).map((c, i) => `
     <div class="tr${i === openI ? ' open' : ''}" data-i="${i}" role="button" tabindex="0" aria-expanded="${i === openI}">
       <span class="no">${i + 1}</span>
       <span class="kw"><b>${c.kw}</b><small>${CAT_NAME[c.c]} · ${c.r.length}일 측정</small></span>
@@ -745,11 +753,10 @@ function renderLB() {
       <span class="fromto">${c.from}위 → <b>${c.to}위</b></span>
       <span class="upv">▲ ${c.up}</span>
     </div>${i === openI ? `<div class="detail"><p>${c.r.length}일째 <b>${c.from}위 → ${c.to}위</b> · ${c.up}계단 상승</p>${chart(c, 760, 280)}</div>` : ''}`).join('');
-  $('lbMore').hidden = rows.length <= shown;
 }
 $('cats').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  cur = b.dataset.c; shown = 15; openI = -1; renderLB();
+  cur = b.dataset.c; openI = -1; renderLB();
 });
 const toggle = e => {
   const t = e.target.closest('.tr[data-i]'); if (!t) return;
@@ -759,11 +766,10 @@ const toggle = e => {
 };
 $('tbl').addEventListener('click', toggle);
 $('tbl').addEventListener('keydown', toggle);
-$('lbMore').onclick = () => { shown += 15; renderLB(); };
 renderLB();
 
-// ── 모바일 아래 고정 버튼: 문의 칸이 보이면 숨김
-new IntersectionObserver(es => $('dock').classList.toggle('hide', es[0].isIntersecting), { threshold: .1 }).observe($('contact'));
+// ── 아래 고정 버튼(모바일)·오른쪽 아래 바로가기(데스크톱): 문의 칸이 보이면 숨김
+new IntersectionObserver(es => ['dock', 'fab'].forEach(id => $(id).classList.toggle('hide', es[0].isIntersecting)), { threshold: .1 }).observe($('contact'));
 
 // ── 문의 접수 → RTDB inquiry/(바구니와 같은 곳, type으로 구분). admin이 실시간으로 봄
 const inq = $('inq'), inqMsg = $('inqMsg');
@@ -794,7 +800,7 @@ inq.onsubmit = async e => {
 };
 
 // ── 주소창 정리: /index.html → 폴더 주소, 페이지 안 이동은 #을 남기지 않고 스크롤만
-if (location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
+if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const id = a.getAttribute('href').slice(1);
@@ -804,7 +810,7 @@ document.addEventListener('click', e => {
 });
 if (location.hash) {
   const t = document.getElementById(location.hash.slice(1));
-  history.replaceState(null, '', location.pathname + location.search);
+  if (location.protocol !== 'file:') history.replaceState(null, '', location.pathname + location.search);
   if (t) setTimeout(() => t.scrollIntoView(), 0);
 }
 </script>

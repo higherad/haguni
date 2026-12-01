@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="바구니 | 내 상품을 검색 1페이지로">
 <meta property="og:description" content="실유저 유입으로 네이버 쇼핑 순위 상승 · 첫 접수 유입 2배 이벤트 진행 중">
-<meta property="og:url" content="http://haguni.kro.kr/shop">
+<meta property="og:url" content="http://haguni.kro.kr/shop/">
 <meta property="og:image" content="http://haguni.kro.kr/img/og.jpg">
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="800">
@@ -333,6 +333,23 @@
     dialog[open] { animation:pop .25s ease-out; }
     @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.98); } }
   }
+  /* 데스크톱 오른쪽 아래 바로가기(상담 신청·카톡). 모바일은 아래 고정 버튼(.dock)이 대신, 문의 칸이 보이면 둘 다 숨김 */
+  .fab { position:fixed; right:28px; bottom:28px; z-index:40; display:grid; gap:12px; transition:transform .25s, opacity .25s; }
+  .fab.hide { transform:translateY(20px); opacity:0; pointer-events:none; }
+  .fab a { position:relative; width:60px; height:60px; border-radius:50%; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.22); transition:transform .15s; }
+  .fab a:hover { transform:scale(1.06); }
+  .fab .f-c { background:var(--green); color:#fff; }
+  .fab .f-k { background:#FEE500; }
+  .fab a span { position:absolute; right:72px; top:50%; transform:translateY(-50%); white-space:nowrap; background:#1E2124; color:#fff; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .15s; }
+  .fab a:hover span, .fab a:focus-visible span { opacity:1; }
+  @media (max-width:760px) { .fab { display:none; } }
+  .dock { display:none; }
+  @media (max-width:760px) {
+    .dock { display:flex; position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:40; gap:8px; transition:transform .25s, opacity .25s; }
+    .dock .btn { flex:1; height:52px; white-space:nowrap; box-shadow:0 10px 24px rgba(0,0,0,.25); }
+    .dock.hide { transform:translateY(120%); opacity:0; }
+    body { padding-bottom:76px; }
+  }
 </style>
 </head>
 <body>
@@ -381,27 +398,27 @@
           <div class="sort"><span>네이버 랭킹순 ▾</span><span>필터</span></div>
           <div class="item me">
             <span class="rank">1</span><span class="up">▲ 45</span>
-            <div class="th sp" style="background-image:url(/img/goguma1.webp)"></div>
+            <div class="th sp" style="background-image:url(../img/goguma1.webp)"></div>
             <div class="tx"><p class="tt">[내 상품] 해남 꿀 군고구마 오븐구이 냉동 1kg</p><p class="pr"><em>15%</em>12,900원</p><p class="rv">리뷰 2,184 · 찜 5,021</p></div>
           </div>
           <div class="item">
             <span class="rank">2</span>
-            <div class="th sp" style="background-image:url(/img/goguma2.webp)"></div>
+            <div class="th sp" style="background-image:url(../img/goguma2.webp)"></div>
             <div class="tx"><p class="tt">여주 밤고구마 돌구이 군고구마 1.5kg</p><p class="pr">15,800원</p><p class="rv">리뷰 962 · 찜 1,450</p></div>
           </div>
           <div class="item">
             <span class="rank">3</span>
-            <div class="th sp" style="background-image:url(/img/goguma3.webp)"></div>
+            <div class="th sp" style="background-image:url(../img/goguma3.webp)"></div>
             <div class="tx"><p class="tt">무안 황토 호박고구마 군고구마 2kg</p><p class="pr"><em>8%</em>18,400원</p><p class="rv">리뷰 640 · 찜 980</p></div>
           </div>
           <div class="item">
             <span class="rank">4</span>
-            <div class="th sp" style="background-image:url(/img/goguma4.webp)"></div>
+            <div class="th sp" style="background-image:url(../img/goguma4.webp)"></div>
             <div class="tx"><p class="tt">꿀 고구마 디저트 개별포장 20개</p><p class="pr">21,900원</p><p class="rv">리뷰 411 · 찜 702</p></div>
           </div>
           <div class="item">
             <span class="rank">5</span>
-            <div class="th sp" style="background-image:url(/img/goguma5.webp)"></div>
+            <div class="th sp" style="background-image:url(../img/goguma5.webp)"></div>
             <div class="tx"><p class="tt">수제 꿀 고구마 맛탕 500g</p><p class="pr">9,900원</p><p class="rv">리뷰 298 · 찜 515</p></div>
           </div>
         </div>
@@ -584,10 +601,13 @@
 </section>
 
 
+<div class="fab" id="fab"><a class="f-c" href="#contact" aria-label="상담 신청"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 9 19.2z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span>상담 신청</span></a><a class="f-k" href="[카카오톡 링크]" target="_blank" rel="noopener" aria-label="카카오톡 문의"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#191919" d="M12 3.5c-5 0-9 3.2-9 7.1 0 2.5 1.6 4.7 4.1 5.9l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .8.1 1.2.1 5 0 9-3.2 9-7.1S17 3.5 12 3.5z"/></svg><span>카카오톡 문의</span></a></div>
+<div class="dock" id="dock"><a class="btn btn-green" href="#contact">무료 상담 신청</a><a class="btn btn-kakao" href="[카카오톡 링크]" target="_blank" rel="noopener">카톡 문의</a></div>
+
 <!-- 이벤트 팝업 -->
 <dialog id="event" aria-labelledby="evTitle">
   <div class="ev-top">
-    <img src="/img/event-banner.webp" width="840" height="840" alt="첫 접수 EVENT 2배 — 같은 가격에 유입은 2배로, 700유입에서 1,400유입">
+    <img src="../img/event-banner.webp" width="840" height="840" alt="첫 접수 EVENT 2배 — 같은 가격에 유입은 2배로, 700유입에서 1,400유입">
     <button class="ev-x" type="button" data-close aria-label="닫기">×</button>
   </div>
   <div class="ev-body">
@@ -605,7 +625,7 @@
   </div>
 </dialog>
 
-<script src="/firebase-config.js"></script>
+<script src="../firebase-config.js"></script>
 <script>
 // 순위 데이터: r = [유입 전, 1일째 최고, 2일째 최고, …], 101 = 100위 밖.
 // 순위 흐름 r은 바구니 순위 측정 기록(shop/ranks), ref 5개는 기획 PDF 레퍼런스(측정 간격 정보 없음 → x축 '유입 전/현재').
@@ -763,7 +783,7 @@ inq.onsubmit = async e => {
 })();
 
 // /index.html로 들어와도 주소창엔 /만 보이게
-if (location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
+if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
 
 // 페이지 안 이동(#market 등)은 주소창에 #을 남기지 않고 스크롤만 — 주소는 항상 http://haguni.kro.kr/
 document.addEventListener('click', e => {
@@ -775,9 +795,12 @@ document.addEventListener('click', e => {
 });
 if (location.hash) {  // #이 붙은 주소로 들어와도 그 위치로 간 뒤 주소에서 #만 지움
   const t = document.getElementById(location.hash.slice(1));
-  history.replaceState(null, '', location.pathname + location.search);
+  if (location.protocol !== 'file:') history.replaceState(null, '', location.pathname + location.search);
   if (t) setTimeout(() => t.scrollIntoView(), 0);
 }
+
+// 아래 고정 버튼(모바일)·오른쪽 아래 바로가기(데스크톱): 문의 칸이 보이면 숨김
+new IntersectionObserver(es => ['dock', 'fab'].forEach(id => document.getElementById(id).classList.toggle('hide', es[0].isIntersecting)), { threshold: .1 }).observe(document.getElementById('contact'));
 
 // 이벤트 팝업: '오늘 하루 보지 않기'는 이 브라우저에만 날짜로 저장
 const ev = document.getElementById('event'), today = new Date().toISOString().slice(0, 10);
