@@ -80,8 +80,9 @@
   #out td button.v { max-width:100%; text-align:left; overflow-wrap:anywhere; border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 8px; margin-bottom:3px; cursor:pointer; font-size:13px; }
   /* 광고 내용 = 줄 높이만큼 채움(닉네임·ID가 많아 줄이 길어지면 같이 늘어남), 최소 높이 = td height */
   #out td.adc { position:relative; height:110px; }
-  #out td.sentc { text-align:center; }
-  #out td button.sent { text-align:center; }
+  /* 오른쪽 끝 버튼 칸 = 같은 너비 버튼 세로로(문구 복사·보냄·삭제) + 보냄 도장 */
+  #out td.acts { text-align:center; }
+  #out td.acts button.v { display:block; width:100%; height:30px; margin:0 0 6px; text-align:center; }
   #out td button.sent.on { background:var(--green-soft); color:var(--green-dark); border-color:#BEEBD1; font-weight:700; }
   #out td button.odel:hover { color:var(--red); border-color:#F5C2C4; }
   #out .ad-body { position:absolute; inset:12px 14px; white-space:pre-wrap; font-size:12px; color:var(--muted); overflow:auto; }
@@ -131,8 +132,8 @@
       <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span>
     </div>
     <table>
-      <colgroup><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:96px"><col style="width:110px"></colgroup>
-      <thead><tr><th>업데이트</th><th>구분</th><th>닉네임</th><th>ID</th><th>링크</th><th>광고 내용</th><th></th><th>보냄</th></tr></thead>
+      <colgroup><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:104px"></colgroup>
+      <thead><tr><th>업데이트</th><th>구분</th><th>닉네임</th><th>ID</th><th>링크</th><th>광고 내용</th><th></th></tr></thead>
       <tbody id="oList"></tbody>
     </table>
   </main>
@@ -322,9 +323,8 @@ function renderOut() {
       <td>${btns(r.ids, 'id')}</td>
       <td>${btns(r.links, 'open', v => v.replace(/^https:\/\//, ''))}</td>
       <td class="adc"><div class="ad-body">${esc(r.body)}</div></td>
-      <td><button type="button" class="v" data-act="msg">문구 복사</button><br><button type="button" class="v odel" data-act="odel">삭제</button></td>
-      <td class="sentc"><button type="button" class="v sent ${r.sentAt ? 'on' : ''}" data-act="sent">${r.sentAt ? '보냄 ✓' : '보냄'}</button>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
-    </tr>`).join('') : `<tr><td colspan="8" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
+      <td class="acts"><button type="button" class="v" data-act="msg">문구 복사</button><button type="button" class="v sent ${r.sentAt ? 'on' : ''}" data-act="sent">${r.sentAt ? '보냄 ✓' : '보냄'}</button><button type="button" class="v odel" data-act="odel">삭제</button>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
+    </tr>`).join('') : `<tr><td colspan="7" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
 }
 
 // 같은 업체(첫 링크, 없으면 첫 ID)면 닉네임·분류·연락처는 합치고 광고 내용·마지막 발견일은 새것으로. 보냄 기록은 건드리지 않음
