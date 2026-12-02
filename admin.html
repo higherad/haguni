@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>탭탭탭</title>
+<title>관리자</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
   :root { --green:#03C75A; --green-dark:#02A84C; --green-soft:#E8F9EF; --ink:#1E2124; --ink-2:#4A5058; --muted:#8A9099; --line:#E4E7EB; --bg:#F5F6F7; --red:#E5484D; --amber:#B7791F; --amber-soft:#FFF4DB; }
@@ -36,7 +36,7 @@
   .tabs button { height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; }
   .tabs button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
   #run { background:var(--green); border-color:var(--green); color:#fff; }
-  #xlsx { background:var(--green); border-color:var(--green); color:#fff; }
+  #xlsx, #oXlsx { background:var(--green); border-color:var(--green); color:#fff; }
   .tabs input[type=search] { margin-left:auto; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; width:min(240px, 100%); }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; table-layout:fixed; }
   th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
@@ -64,8 +64,10 @@
   /* 상태 도장 — 정산관리 담당자 도장처럼 처리한 직원 이름 + 시각 */
   .stamp { display:block; padding-top:2px; font-size:11px; color:var(--muted); line-height:1.4; }
   .stamp b { display:block; font-size:13px; font-weight:700; color:#2563EB; }
-  .del { border:0; background:none; color:var(--muted); cursor:pointer; font-size:13px; padding:4px 0; }
-  .del:hover { color:var(--red); }
+  /* 휴지통 버튼(문의 관리·카톡 발송 공용) */
+  button.odel { display:grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--red); cursor:pointer; }
+  button.odel:hover { border-color:#F5C2C4; background:#FFF6F6; }
+  td.stampc, th.stampc { text-align:center; }
   .empty { text-align:center; color:var(--muted); padding:48px 0; }
   .err { background:#FFF6F6; border:1px solid #F5C2C4; color:var(--red); border-radius:12px; padding:14px 16px; margin-bottom:16px; display:none; }
   /* 메뉴(문의 관리·카톡 발송) — 카톡 발송은 OUTREACH 계정만 보임 */
@@ -83,12 +85,10 @@
   /* 보냄 = 맨 앞 상태 칸(버튼 + 도장), 삭제 = 맨 끝 휴지통 */
   #out td.acts { text-align:center; }
   #out td.acts button.v { display:block; width:100%; height:30px; margin:0; text-align:center; }
-  #out td button.odel { display:grid; place-items:center; width:30px; height:30px; padding:0; color:var(--muted); }
   .lbl { display:flex; align-items:center; justify-content:space-between; min-height:28px; margin-bottom:4px; }
   .lbl label { margin:0 !important; }
   #copyMsg { height:28px; padding:0 10px; border:1px solid var(--line); background:#fff; border-radius:6px; font-size:13px; cursor:pointer; }
   #out td button.sent.on { background:var(--green-soft); color:var(--green-dark); border-color:#BEEBD1; font-weight:700; }
-  #out td button.odel:hover { color:var(--red); border-color:#F5C2C4; }
   #out .ad-body { position:absolute; inset:12px 14px; white-space:pre-wrap; font-size:12px; color:var(--muted); overflow:auto; }
   #out tr.sent td { color:var(--muted); }
   .tp.c { color:#1F4FD1; background:#E3EBFF; } .tp.c.etc { color:var(--ink-2); background:#F0F2F4; }
@@ -131,7 +131,7 @@
       <button type="button" class="btn btn-green" id="run" style="height:38px">목록에 추가</button>
       <span id="oBar" style="display:contents"></span>
       <label style="font-size:14px;color:var(--ink-2)"><input type="checkbox" id="hideSent"> 보낸 곳 숨기기</label>
-      <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span>
+      <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span><button type="button" id="oXlsx">엑셀 다운로드</button>
     </div>
     <table>
       <colgroup><col style="width:100px"><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:58px"></colgroup>
@@ -144,7 +144,7 @@
     <div class="tabs" id="tabs"><span id="bar" style="display:contents"></span><input id="q" type="search" placeholder="이름·연락처·내용 검색"><button type="button" id="xlsx">엑셀 다운로드</button></div>
     <table>
       <colgroup><col style="width:120px"><col style="width:84px"><col style="width:110px"><col style="width:150px"><col style="width:100px"><col><col style="width:96px"><col style="width:120px"><col style="width:220px"><col style="width:56px"></colgroup>
-      <thead><tr><th>접수 시각</th><th>구분</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th>담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
+      <thead><tr><th>접수 시각</th><th>구분</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th class="stampc">담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
       <tbody id="list"></tbody>
     </table>
   </main>
@@ -243,12 +243,12 @@ function renderList() {
       <td><a class="tel" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a></td>
       <td>${r.ad === true ? '<span class="cs yes">동의</span>' : '<span class="cs no">미동의</span>'}</td>
       <td class="msg">${esc(r.message) || '<span style="color:#8A9099">-</span>'}</td>
-      <td>${st !== '새 문의' && r.statusBy
+      <td class="stampc">${st !== '새 문의' && r.statusBy
         ? `<span class="stamp"><b>${esc(r.statusBy)}</b>${r.statusAt ? fmt(r.statusAt) : ''}</span>`
         : '<span class="stamp">-</span>'}</td>
       <td><select class="${cls}" data-act="status">${STATUS.map(s => `<option ${s[0] === st ? 'selected' : ''}>${s[0]}</option>`).join('')}</select></td>
       <td><textarea class="memo" data-act="memo" maxlength="500" placeholder="메모">${esc(r.memo)}</textarea></td>
-      <td><button class="del" type="button" data-act="del">삭제</button></td>
+      <td><button type="button" class="v odel" data-act="del" title="삭제" aria-label="삭제"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></td>
     </tr>`;
   }).join('') : `<tr><td colspan="10" class="empty">문의가 없습니다</td></tr>`;
   if (editing) {
@@ -269,22 +269,25 @@ async function save(id, data) {
 $('tabs').addEventListener('click', e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; renderBar(); renderList(); } });
 $('tabs').addEventListener('change', e => { if (e.target.id in flt) { flt[e.target.id] = e.target.value; renderList(); } });
 $('q').addEventListener('input', e => { q = e.target.value; renderList(); });
-// 엑셀 = 지금 화면에 보이는 문의 그대로(탭·거르기·검색 적용). 라이브러리는 누를 때 한 번만 받음
-$('xlsx').onclick = async () => {
-  const list = shownRows();
-  if (!list.length) return alert('내려받을 문의가 없습니다.');
+// 엑셀 저장(문의 관리·카톡 발송 공용) — 라이브러리는 처음 누를 때 한 번만 받음, 파일명 = {이름}_YYMMDD.xlsx
+async function saveXlsx(name, data, cols) {
   try {
     if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = () => rej(new Error('엑셀 라이브러리를 불러오지 못했습니다.')); document.head.appendChild(s); });
-    const full = ts => { const d = new Date(ts); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-    const data = list.map(r => ({ '접수 시각': full(r.ts), '구분': TYPE[typeOf(r)] || typeOf(r), '이름': r.name || '', '연락처': r.phone || '',
-      '광고 수신': r.ad === true ? '동의' : '미동의', '문의 내용': r.message || '', '상태': stOf(r),
-      '담당자': stOf(r) !== '새 문의' ? r.statusBy || '' : '', '처리 시각': stOf(r) !== '새 문의' && r.statusAt ? full(r.statusAt) : '', '메모': r.memo || '' }));
     const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new();
-    ws['!cols'] = [16, 8, 10, 15, 9, 60, 8, 8, 16, 40].map(wch => ({ wch }));
-    XLSX.utils.book_append_sheet(wb, ws, '문의');
+    ws['!cols'] = cols.map(wch => ({ wch }));
+    XLSX.utils.book_append_sheet(wb, ws, name);
     const t = new Date(), ymd = `${String(t.getFullYear()).slice(2)}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`;
-    XLSX.writeFile(wb, `문의_${ymd}.xlsx`);
+    XLSX.writeFile(wb, `${name}_${ymd}.xlsx`);
   } catch (err) { console.error('엑셀 다운로드 실패', err); alert('엑셀을 만들지 못했습니다: ' + err.message); }
+}
+// 문의 엑셀 = 지금 화면에 보이는 문의 그대로(탭·거르기·검색 적용)
+$('xlsx').onclick = () => {
+  const list = shownRows();
+  if (!list.length) return alert('내려받을 문의가 없습니다.');
+  const full = ts => { const d = new Date(ts); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  saveXlsx('문의', list.map(r => ({ '접수 시각': full(r.ts), '구분': TYPE[typeOf(r)] || typeOf(r), '이름': r.name || '', '연락처': r.phone || '',
+      '광고 수신': r.ad === true ? '동의' : '미동의', '문의 내용': r.message || '', '상태': stOf(r),
+      '담당자': stOf(r) !== '새 문의' ? r.statusBy || '' : '', '처리 시각': stOf(r) !== '새 문의' && r.statusAt ? full(r.statusAt) : '', '메모': r.memo || '' })), [16, 8, 10, 15, 9, 60, 8, 8, 16, 40]);
 };
 $('list').addEventListener('input', e => { if (e.target.matches('textarea.memo')) fitMemo(e.target); });
 $('list').addEventListener('change', e => {
@@ -329,14 +332,18 @@ function startOutreach() {
   return () => { s1(); s2(); };
 }
 
-function renderOut() {
+// 지금 구분·보낸 곳 숨기기에 맞는 업체(화면 목록·엑셀 공용)
+function outRows() {
   const all = Object.entries(co).map(([k, r]) => ({ ...r, k, cats: r.cats || ['기타'], nicks: r.nicks || [], links: r.links || [], ids: r.ids || [] }))
     .sort((a, b) => (b.last || '').localeCompare(a.last || '') || (b.first || '').localeCompare(a.first || ''));
   const vis = all.filter(r => !($('hideSent').checked && r.sentAt));
+  return { all, vis, list: vis.filter(r => oFilter === '전체' || r.cats.includes(oFilter)) };
+}
+function renderOut() {
+  const { all, vis, list } = outRows();
   $('oBar').innerHTML = ['전체', ...Object.keys(CATS), '기타'].map(c =>
     `<button type="button" data-f="${c}" class="${c === oFilter ? 'on' : ''}">${c} ${c === '전체' ? vis.length : vis.filter(r => r.cats.includes(c)).length}</button>`).join('');
   $('oCount').textContent = `전체 ${all.length}곳 · 보낸 곳 ${all.filter(r => r.sentAt).length}곳`;
-  const list = vis.filter(r => oFilter === '전체' || r.cats.includes(oFilter));
   const btns = (vs, act, show = v => v) => vs.map(v => `<button type="button" class="v" data-act="${act}" data-v="${esc(v)}">${esc(show(v))}</button>`).join('<br>') || '<span style="color:#8A9099">-</span>';
   const d = s => (s || '').slice(2);
   $('oList').innerHTML = list.length ? list.map(r => `<tr class="${r.sentAt ? 'sent' : ''}" data-k="${esc(r.k)}">
@@ -372,6 +379,14 @@ $('run').onclick = async () => {
 $('msg').addEventListener('change', () => update(ref(db, 'outreach'), { msg: $('msg').value })
   .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }));
 $('hideSent').onchange = renderOut;
+// 카톡 발송 엑셀 = 지금 화면에 보이는 업체 그대로(구분·보낸 곳 숨기기 적용)
+$('oXlsx').onclick = () => {
+  const { list } = outRows();
+  if (!list.length) return alert('내려받을 업체가 없습니다.');
+  saveXlsx('카톡발송', list.map(r => ({ '보냄': r.sentAt ? '보냄' : '', '보낸 사람': r.sentBy || '', '보낸 날짜': r.sentAt || '',
+    '업데이트': r.last || '', '처음 발견': r.first || '', '구분': r.cats.join(', '), '닉네임': r.nicks.join(' / '),
+    'ID': r.ids.join('\n'), '링크': r.links.join('\n'), '광고 내용': r.body || '' })), [6, 10, 11, 11, 11, 14, 30, 16, 36, 60]);
+};
 $('copyMsg').onclick = async () => toast(await copy($('msg').value) ? '문구 복사됨 → 대화창에서 Ctrl+V' : '복사 실패');
 $('oTabs').addEventListener('click', e => { if (e.target.dataset.f) { oFilter = e.target.dataset.f; renderOut(); } });
 $('oList').addEventListener('click', async e => {
