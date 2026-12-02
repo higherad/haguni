@@ -79,6 +79,7 @@
   #out td button.v { max-width:100%; text-align:left; overflow-wrap:anywhere; border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 8px; margin-bottom:3px; cursor:pointer; font-size:13px; }
   /* 광고 내용 = 줄 높이만큼 채움(닉네임·ID가 많아 줄이 길어지면 같이 늘어남), 최소 높이 = td height */
   #out td.adc { position:relative; height:110px; }
+  #out td button.odel:hover { color:var(--red); border-color:#F5C2C4; }
   #out .ad-body { position:absolute; inset:12px 14px; white-space:pre-wrap; font-size:12px; color:var(--muted); overflow:auto; }
   #out tr.sent td { color:var(--muted); }
   .tp.c { color:#1F4FD1; background:#E3EBFF; } .tp.c.etc { color:var(--ink-2); background:#F0F2F4; }
@@ -316,7 +317,7 @@ function renderOut() {
       <td>${btns(r.ids, 'id')}</td>
       <td>${btns(r.links, 'open', v => v.replace(/^https:\/\//, ''))}</td>
       <td class="adc"><div class="ad-body">${esc(r.body)}</div></td>
-      <td><button type="button" class="v" data-act="msg">문구 복사</button><br><button class="del" type="button" data-act="odel">삭제</button></td>
+      <td><button type="button" class="v" data-act="msg">문구 복사</button><br><button type="button" class="v odel" data-act="odel">삭제</button></td>
       <td><label><input type="checkbox" data-act="sent" ${r.sentAt ? 'checked' : ''}> 보냄</label>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
     </tr>`).join('') : `<tr><td colspan="8" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
 }
