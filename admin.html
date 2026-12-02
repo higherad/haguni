@@ -79,6 +79,9 @@
   #out td button.v { max-width:100%; text-align:left; overflow-wrap:anywhere; border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 8px; margin-bottom:3px; cursor:pointer; font-size:13px; }
   /* 광고 내용 = 줄 높이만큼 채움(닉네임·ID가 많아 줄이 길어지면 같이 늘어남), 최소 높이 = td height */
   #out td.adc { position:relative; height:110px; }
+  #out td.sentc { text-align:center; }
+  #out td button.sent { text-align:center; }
+  #out td button.sent.on { background:var(--green-soft); color:var(--green-dark); border-color:#BEEBD1; font-weight:700; }
   #out td button.odel:hover { color:var(--red); border-color:#F5C2C4; }
   #out .ad-body { position:absolute; inset:12px 14px; white-space:pre-wrap; font-size:12px; color:var(--muted); overflow:auto; }
   #out tr.sent td { color:var(--muted); }
@@ -318,7 +321,7 @@ function renderOut() {
       <td>${btns(r.links, 'open', v => v.replace(/^https:\/\//, ''))}</td>
       <td class="adc"><div class="ad-body">${esc(r.body)}</div></td>
       <td><button type="button" class="v" data-act="msg">문구 복사</button><br><button type="button" class="v odel" data-act="odel">삭제</button></td>
-      <td><label><input type="checkbox" data-act="sent" ${r.sentAt ? 'checked' : ''}> 보냄</label>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
+      <td class="sentc"><button type="button" class="v sent ${r.sentAt ? 'on' : ''}" data-act="sent">${r.sentAt ? '보냄 ✓' : '보냄'}</button>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
     </tr>`).join('') : `<tr><td colspan="8" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
 }
 
@@ -344,15 +347,14 @@ $('msg').addEventListener('change', () => update(ref(db, 'outreach'), { msg: $('
   .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }));
 $('hideSent').onchange = renderOut;
 $('oTabs').addEventListener('click', e => { if (e.target.dataset.f) { oFilter = e.target.dataset.f; renderOut(); } });
-$('oList').addEventListener('change', async e => {
-  if (e.target.dataset.act !== 'sent') return;
-  const k = e.target.closest('tr').dataset.k, on = e.target.checked;
-  try { await update(ref(db, 'outreach/co/' + k), on ? { sentAt: today(), sentBy: me.name } : { sentAt: null, sentBy: null }); }
-  catch (err) { console.error('보냄 기록 실패', err); alert('보냄 기록을 저장하지 못했습니다: ' + err.message); e.target.checked = !on; }
-});
 $('oList').addEventListener('click', async e => {
-  const act = e.target.dataset.act, v = e.target.dataset.v; if (!act || act === 'sent') return;
+  const act = e.target.dataset.act, v = e.target.dataset.v; if (!act) return;
   const k = e.target.closest('tr').dataset.k;
+  // 보냄 = 누를 때마다 켬/끔, 켜면 보낸 사람·날짜 도장
+  if (act === 'sent') {
+    try { await update(ref(db, 'outreach/co/' + k), co[k]?.sentAt ? { sentAt: null, sentBy: null } : { sentAt: today(), sentBy: me.name }); }
+    catch (err) { console.error('보냄 기록 실패', err); alert('보냄 기록을 저장하지 못했습니다: ' + err.message); }
+  }
   if (act === 'id') toast(await copy(v) ? `ID ${v} 복사됨 → 카톡 친구추가에서 검색` : '복사 실패');
   else if (act === 'open') { const ok = await copy($('msg').value); window.open(v, '_blank'); toast(ok ? '문구 복사됨 → 대화창에서 Ctrl+V' : '복사 실패: 문구 복사 버튼을 눌러 주세요'); }
   else if (act === 'msg') toast(await copy($('msg').value) ? '문구 복사됨' : '복사 실패');
