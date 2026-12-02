@@ -17,8 +17,6 @@
   /* 로그인 */
   #login { min-height:100vh; display:grid; place-items:center; padding:16px; }
   #login form { width:min(360px, 100%); background:#fff; border:1px solid var(--line); border-radius:20px; padding:32px; display:grid; gap:12px; }
-  #login h1 { font-size:22px; margin:0 0 6px; }
-  #login p { margin:0 0 8px; color:var(--muted); font-size:14px; }
   #login input { height:46px; border:1px solid var(--line); border-radius:10px; padding:0 14px; background:var(--bg); }
   #login .btn { height:46px; }
   #loginErr { color:var(--red); font-size:14px; min-height:20px; margin:0; }
@@ -103,8 +101,6 @@
 
 <section id="login">
   <form id="loginForm">
-    <h1>문의 관리</h1>
-    <p>higher 직원 계정으로 로그인하세요.</p>
     <input name="id" placeholder="아이디" autocomplete="username" required>
     <input name="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
     <button class="btn btn-green" type="submit">로그인</button>
