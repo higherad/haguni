@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>문의 관리 | 바구니·나침반</title>
+<title>탭탭탭</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
   :root { --green:#03C75A; --green-dark:#02A84C; --green-soft:#E8F9EF; --ink:#1E2124; --ink-2:#4A5058; --muted:#8A9099; --line:#E4E7EB; --bg:#F5F6F7; --red:#E5484D; --amber:#B7791F; --amber-soft:#FFF4DB; }
@@ -79,8 +79,13 @@
   /* 광고 내용 = 줄 높이만큼 채움(닉네임·ID가 많아 줄이 길어지면 같이 늘어남), 최소 높이 = td height */
   #out td.adc { position:relative; height:110px; }
   /* 오른쪽 끝 버튼 칸 = 같은 너비 버튼 세로로(문구 복사·보냄·삭제) + 보냄 도장 */
+  /* 보냄 = 맨 앞 상태 칸(버튼 + 도장), 삭제 = 맨 끝 휴지통 */
   #out td.acts { text-align:center; }
-  #out td.acts button.v { display:block; width:100%; height:30px; margin:0 0 6px; text-align:center; }
+  #out td.acts button.v { display:block; width:100%; height:30px; margin:0; text-align:center; }
+  #out td button.odel { display:grid; place-items:center; width:30px; height:30px; padding:0; color:var(--muted); }
+  .lbl { display:flex; align-items:center; justify-content:space-between; min-height:28px; margin-bottom:4px; }
+  .lbl label { margin:0 !important; }
+  #copyMsg { height:28px; padding:0 10px; border:1px solid var(--line); background:#fff; border-radius:6px; font-size:13px; cursor:pointer; }
   #out td button.sent.on { background:var(--green-soft); color:var(--green-dark); border-color:#BEEBD1; font-weight:700; }
   #out td button.odel:hover { color:var(--red); border-color:#F5C2C4; }
   #out .ad-body { position:absolute; inset:12px 14px; white-space:pre-wrap; font-size:12px; color:var(--muted); overflow:auto; }
@@ -118,8 +123,8 @@
   </div></header>
   <main id="out" hidden>
     <div class="paste">
-      <div><label for="src">① 오픈채팅방 텍스트 붙여넣기</label><textarea id="src" placeholder="[닉네임] [오후 12:50] 광고글…"></textarea></div>
-      <div><label for="msg">② 보낼 문구 (두 계정 공용, 칸을 벗어나면 저장)</label><textarea id="msg"></textarea></div>
+      <div><div class="lbl"><label for="src">① 오픈채팅방 텍스트 붙여넣기</label></div><textarea id="src" placeholder="[닉네임] [오후 12:50] 광고글…"></textarea></div>
+      <div><div class="lbl"><label for="msg">② 보낼 문구 (두 계정 공용, 칸을 벗어나면 저장)</label><button type="button" id="copyMsg">문구 복사</button></div><textarea id="msg"></textarea></div>
     </div>
     <div class="tabs" id="oTabs">
       <button type="button" class="btn btn-green" id="run" style="height:38px">목록에 추가</button>
@@ -128,8 +133,8 @@
       <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span>
     </div>
     <table>
-      <colgroup><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:104px"></colgroup>
-      <thead><tr><th>업데이트</th><th>구분</th><th>닉네임</th><th>ID</th><th>링크</th><th>광고 내용</th><th></th></tr></thead>
+      <colgroup><col style="width:100px"><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:58px"></colgroup>
+      <thead><tr><th></th><th>업데이트</th><th>구분</th><th>닉네임</th><th>ID</th><th>링크</th><th>광고 내용</th><th></th></tr></thead>
       <tbody id="oList"></tbody>
     </table>
   </main>
@@ -313,14 +318,15 @@ function renderOut() {
   const btns = (vs, act, show = v => v) => vs.map(v => `<button type="button" class="v" data-act="${act}" data-v="${esc(v)}">${esc(show(v))}</button>`).join('<br>') || '<span style="color:#8A9099">-</span>';
   const d = s => (s || '').slice(2);
   $('oList').innerHTML = list.length ? list.map(r => `<tr class="${r.sentAt ? 'sent' : ''}" data-k="${esc(r.k)}">
+      <td class="acts"><button type="button" class="v sent ${r.sentAt ? 'on' : ''}" data-act="sent">${r.sentAt ? '보냄 ✓' : '보냄'}</button>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
       <td class="time">${d(r.last)}</td>
       <td>${fresh.has(r.k) ? '<span class="tp new">NEW</span><br>' : ''}${r.cats.map(c => `<span class="tp c ${c === '기타' ? 'etc' : ''}">${esc(c)}</span>`).join('<br>')}</td>
       <td>${esc(r.nicks.join(' / '))}</td>
       <td>${btns(r.ids, 'id')}</td>
       <td>${btns(r.links, 'open', v => v.replace(/^https:\/\//, ''))}</td>
       <td class="adc"><div class="ad-body">${esc(r.body)}</div></td>
-      <td class="acts"><button type="button" class="v" data-act="msg">문구 복사</button><button type="button" class="v sent ${r.sentAt ? 'on' : ''}" data-act="sent">${r.sentAt ? '보냄 ✓' : '보냄'}</button><button type="button" class="v odel" data-act="odel">삭제</button>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
-    </tr>`).join('') : `<tr><td colspan="7" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
+      <td><button type="button" class="v odel" data-act="odel" title="삭제" aria-label="삭제"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></td>
+    </tr>`).join('') : `<tr><td colspan="8" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
 }
 
 // 같은 업체(첫 링크, 없으면 첫 ID)면 닉네임·분류·연락처는 합치고 광고 내용·마지막 발견일은 새것으로. 보냄 기록은 건드리지 않음
@@ -344,6 +350,7 @@ $('run').onclick = async () => {
 $('msg').addEventListener('change', () => update(ref(db, 'outreach'), { msg: $('msg').value })
   .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }));
 $('hideSent').onchange = renderOut;
+$('copyMsg').onclick = async () => toast(await copy($('msg').value) ? '문구 복사됨 → 대화창에서 Ctrl+V' : '복사 실패');
 $('oTabs').addEventListener('click', e => { if (e.target.dataset.f) { oFilter = e.target.dataset.f; renderOut(); } });
 $('oList').addEventListener('click', async e => {
   const act = e.target.dataset.act, v = e.target.dataset.v; if (!act) return;
@@ -355,7 +362,6 @@ $('oList').addEventListener('click', async e => {
   }
   if (act === 'id') toast(await copy(v) ? `ID ${v} 복사됨 → 카톡 친구추가에서 검색` : '복사 실패');
   else if (act === 'open') { const ok = await copy($('msg').value); window.open(v, '_blank'); toast(ok ? '문구 복사됨 → 대화창에서 Ctrl+V' : '복사 실패: 문구 복사 버튼을 눌러 주세요'); }
-  else if (act === 'msg') toast(await copy($('msg').value) ? '문구 복사됨' : '복사 실패');
   else if (act === 'odel') {
     if (!confirm(`${(co[k]?.nicks || []).join(' / ')} 업체를 목록에서 지울까요? 다시 붙여넣으면 새 업체로 들어옵니다.`)) return;
     try { await remove(ref(db, 'outreach/co/' + k)); }
