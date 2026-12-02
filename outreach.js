@@ -43,6 +43,7 @@ function classify(text) {
     if (prev) {
       const add = (a, vs) => vs.forEach(v => a.includes(v) || a.push(v));
       add(prev.nicks, [nick]); add(prev.cats, cats); add(prev.links, links); add(prev.ids, ids);
+      prev.body = body.trim(); // 채팅은 아래가 최신 → 같은 업체 글이 여러 개면 마지막 글
     } else byKey.set(key, { key, nicks: [nick], cats, body: body.trim(), links, ids });
   }
   const rows = [...byKey.values()];
