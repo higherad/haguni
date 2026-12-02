@@ -13,7 +13,7 @@
 <meta property="og:image" content="http://haguni.kro.kr/img/og.jpg">
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="800">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
   :root {
     --green:#03C75A; --green-dark:#02A84C; --green-soft:#E8F9EF;
@@ -118,8 +118,7 @@
   .sort { display:flex; justify-content:space-between; padding:0 16px 6px; font-size:11px; color:#8A9099; }
   .item { display:flex; gap:10px; margin:0 10px; padding:10px 6px; border-bottom:1px solid #F0F2F4; position:relative; }
   .item .th { width:62px; height:62px; border-radius:10px; flex:none; }
-  /* 썸네일 속 군고구마(껍질 + 갈라진 노란 속) */
-  .th.sp { background:#F4EBDD center / cover no-repeat; }
+  .item .th { background:#F4EBDD center / cover no-repeat; }
   .item .tx { min-width:0; }
   .item .tt { font-size:11.5px; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .item .pr { font-weight:800; font-size:13px; margin-top:3px; } .item .pr em { font-style:normal; color:#E5484D; margin-right:4px; }
@@ -149,8 +148,6 @@
     .proof { margin-top:36px; } .proof div { padding-right:10px; } .proof div + div { padding-left:10px; }
     .proof small { font-size:12px; }
     .hero .btn { flex:1; padding:0 16px; }
-  }
-  @media (max-width:520px) {
     .hero-visual { min-height:500px; }
     .device { transform:scale(.78); }
     .float.f1 { left:-70px; } .float.f2 { right:-60px; }
@@ -284,10 +281,9 @@
   .faq-list summary::after { content:"+"; color:var(--green); font-size:24px; line-height:1; }
   .faq-list details[open] summary::after { content:"−"; }
   .faq-list details p { padding:0 4px 24px; color:var(--ink-2); }
-  .contact { background:var(--dark); color:#fff; border-radius:24px; padding:48px; display:grid; grid-template-columns:1.1fr 1fr; gap:40px; align-items:center; }
+  .contact { background:var(--dark); color:#fff; border-radius:24px; padding:48px; display:grid; grid-template-columns:1.1fr 1fr; gap:40px; align-items:start; }
   .contact h2 { font-size:clamp(26px, 3.4vw, 36px); }
   .contact .sub { color:#B9BFC6; }
-  .contact { align-items:start; }
   .c-links { display:grid; gap:12px; margin-top:32px; }
   .c-item { display:flex; justify-content:space-between; align-items:center; gap:16px; background:var(--dark-2); border-radius:14px; padding:18px 22px; }
   .c-item span { color:#8A9099; font-size:14px; }
@@ -398,27 +394,27 @@
           <div class="sort"><span>네이버 랭킹순 ▾</span><span>필터</span></div>
           <div class="item me">
             <span class="rank">1</span><span class="up">▲ 45</span>
-            <div class="th sp" style="background-image:url(../img/goguma1.webp)"></div>
+            <div class="th" style="background-image:url(../img/goguma1.webp)"></div>
             <div class="tx"><p class="tt">[내 상품] 해남 꿀 군고구마 오븐구이 냉동 1kg</p><p class="pr"><em>15%</em>12,900원</p><p class="rv">리뷰 2,184 · 찜 5,021</p></div>
           </div>
           <div class="item">
             <span class="rank">2</span>
-            <div class="th sp" style="background-image:url(../img/goguma2.webp)"></div>
+            <div class="th" style="background-image:url(../img/goguma2.webp)"></div>
             <div class="tx"><p class="tt">여주 밤고구마 돌구이 군고구마 1.5kg</p><p class="pr">15,800원</p><p class="rv">리뷰 962 · 찜 1,450</p></div>
           </div>
           <div class="item">
             <span class="rank">3</span>
-            <div class="th sp" style="background-image:url(../img/goguma3.webp)"></div>
+            <div class="th" style="background-image:url(../img/goguma3.webp)"></div>
             <div class="tx"><p class="tt">무안 황토 호박고구마 군고구마 2kg</p><p class="pr"><em>8%</em>18,400원</p><p class="rv">리뷰 640 · 찜 980</p></div>
           </div>
           <div class="item">
             <span class="rank">4</span>
-            <div class="th sp" style="background-image:url(../img/goguma4.webp)"></div>
+            <div class="th" style="background-image:url(../img/goguma4.webp)"></div>
             <div class="tx"><p class="tt">꿀 고구마 디저트 개별포장 20개</p><p class="pr">21,900원</p><p class="rv">리뷰 411 · 찜 702</p></div>
           </div>
           <div class="item">
             <span class="rank">5</span>
-            <div class="th sp" style="background-image:url(../img/goguma5.webp)"></div>
+            <div class="th" style="background-image:url(../img/goguma5.webp)"></div>
             <div class="tx"><p class="tt">수제 꿀 고구마 맛탕 500g</p><p class="pr">9,900원</p><p class="rv">리뷰 298 · 찜 515</p></div>
           </div>
         </div>
@@ -567,7 +563,7 @@
           <div class="c-item"><span>접수 사이트</span><b><a href="https://hireward.co.kr" target="_blank" rel="noopener">hireward.co.kr</a></b></div>
         </div>
       </div>
-      <form class="form" id="inq" novalidate>
+      <form class="form" id="inq" data-type="shop" novalidate>
         <label>이름<input type="text" name="name" maxlength="40" autocomplete="name" required></label>
         <label>연락처<input type="tel" name="phone" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required></label>
         <label>문의 내용 (선택)<textarea name="message" maxlength="1000" placeholder="상품 URL, 키워드 등"></textarea></label>
@@ -626,34 +622,34 @@
 </dialog>
 
 <script src="../firebase-config.js"></script>
+<script src="../landing.js"></script>
 <script>
-// 새로고침하면 항상 맨 위에서 시작(브라우저가 이전 스크롤 위치를 되살리지 않게)
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // 순위 데이터: r = [유입 전, 1일째 최고, 2일째 최고, …], 101 = 100위 밖.
 // 순위 흐름 r은 바구니 순위 측정 기록(shop/ranks), ref 5개는 기획 PDF 레퍼런스(측정 간격 정보 없음 → x축 '유입 전/현재').
 // d = 하루 진행 수량(상품 기준 하루 100건 이상) — 키워드 월간 검색량(네이버 검색광고, 2026-12 조회)으로 정함:
-// 1만 미만 100 · 1만~3만 200 · 3만~10만 300 · 10만 이상 500. n = 진행 일수(최소 7일 고정)
+// 1만 미만 100 · 1만~3만 200 · 3만~10만 300 · 10만 이상 500. 진행 일수는 전부 DAYS(최소 7일 고정)
+const DAYS = 7;
 const CASES = [
-  { kw: '파티풍선', r: [101, 61, 23, 21], d: 100, n: 7 },        // 3,750
-  { kw: '가랜드', r: [86, 6], d: 100, n: 7 },                     // 8,950
-  { kw: '미용실명함', r: [78, 20, 5, 3], d: 100, n: 7 },          // 760
-  { kw: '한우', r: [101, 49, 30], d: 300, n: 7 },                 // 47,500
-  { kw: '디퓨저', r: [101, 85, 70, 30], d: 300, n: 7 },           // 46,100
-  { kw: '병원명함', r: [67, 60, 4, 1], d: 100, n: 7 },            // 260
-  { kw: '남자양말', r: [71, 12], d: 200, n: 7 },                  // 17,260
-  { kw: '비밀일기장', r: [101, 47, 44], d: 100, n: 7 },           // 740
-  { kw: '뷰티디바이스', r: [63, 31, 14], d: 200, n: 7 },          // 21,600
-  { kw: '두발킥보드', r: [45, 41, 40, 3], d: 100, n: 7 },         // 2,830
-  { kw: '인라인스케이트', r: [34, 31, 4], d: 200, n: 7 },         // 15,330
-  { kw: '크리스마스가랜드', r: [25, 13, 7, 9, 3], d: 200, n: 7 }, // 19,900
-  { kw: '헤드폰앰프', r: [19, 5, 3], d: 100, n: 7 },              // 3,000
-  { kw: '크리스마스풍선', r: [14, 10, 9, 3], d: 100, n: 7 },      // 5,760
-  { kw: '된장', r: [12, 10, 1], d: 200, n: 7 },                   // 15,410
-  { kw: '쿠션', r: [46, 46, 38, 32, 17], d: 200, n: 7, ref: true },          // 25,940
-  { kw: '음식물처리기', r: [4, 4, 1, 1, 1], d: 500, n: 7, ref: true },       // 161,900
-  { kw: '무화과', r: [173, 10, 9, 8, 6], d: 300, n: 7, ref: true },          // 43,250
-  { kw: '건조기', r: [4, 4, 2, 1, 1], d: 300, n: 7, ref: true },             // 64,300
-  { kw: '베개커버', r: [173, 110, 111, 16, 10], d: 200, n: 7, ref: true },   // 25,660
+  { kw: '파티풍선', r: [101, 61, 23, 21], d: 100 },        // 3,750
+  { kw: '가랜드', r: [86, 6], d: 100 },                     // 8,950
+  { kw: '미용실명함', r: [78, 20, 5, 3], d: 100 },          // 760
+  { kw: '한우', r: [101, 49, 30], d: 300 },                 // 47,500
+  { kw: '디퓨저', r: [101, 85, 70, 30], d: 300 },           // 46,100
+  { kw: '병원명함', r: [67, 60, 4, 1], d: 100 },            // 260
+  { kw: '남자양말', r: [71, 12], d: 200 },                  // 17,260
+  { kw: '비밀일기장', r: [101, 47, 44], d: 100 },           // 740
+  { kw: '뷰티디바이스', r: [63, 31, 14], d: 200 },          // 21,600
+  { kw: '두발킥보드', r: [45, 41, 40, 3], d: 100 },         // 2,830
+  { kw: '인라인스케이트', r: [34, 31, 4], d: 200 },         // 15,330
+  { kw: '크리스마스가랜드', r: [25, 13, 7, 9, 3], d: 200 }, // 19,900
+  { kw: '헤드폰앰프', r: [19, 5, 3], d: 100 },              // 3,000
+  { kw: '크리스마스풍선', r: [14, 10, 9, 3], d: 100 },      // 5,760
+  { kw: '된장', r: [12, 10, 1], d: 200 },                   // 15,410
+  { kw: '쿠션', r: [46, 46, 38, 32, 17], d: 200, ref: true },          // 25,940
+  { kw: '음식물처리기', r: [4, 4, 1, 1, 1], d: 500, ref: true },       // 161,900
+  { kw: '무화과', r: [173, 10, 9, 8, 6], d: 300, ref: true },          // 43,250
+  { kw: '건조기', r: [4, 4, 2, 1, 1], d: 300, ref: true },             // 64,300
+  { kw: '베개커버', r: [173, 110, 111, 16, 10], d: 200, ref: true },   // 25,660
 ];
 const rankLabel = n => n === 101 ? '100위 밖' : n + '위';
 const xLabel = i => i === 0 ? '시작' : i + '일째';
@@ -695,7 +691,7 @@ function featHTML(c, W, H, big) {
     <div>
       <p class="kwl">키워드 ‘${c.kw}’</p>
       <h3>${!c.ref ? `${days}일 만에` : '유입 후'}<br><span>${rankLabel(c.from)} → ${rankLabel(c.to)}</span></h3>
-      <p class="meta">하루 ${c.d}개 · ${c.n}일 캠페인 · ${c.up}계단${c.from === 101 ? ' 이상' : ''} 상승</p>
+      <p class="meta">하루 ${c.d}개 · ${DAYS}일 캠페인 · ${c.up}계단${c.from === 101 ? ' 이상' : ''} 상승</p>
     </div>
     ${chart(c, W, H, big)}`;
 }
@@ -707,7 +703,7 @@ document.getElementById('cases').innerHTML = rows.map((c, i) => `
   <button type="button" class="case" data-i="${i}">
     <span class="top"><span class="kw">${c.kw}</span><span class="up">▲ ${c.up}${c.from === 101 ? '+' : ''}</span></span>
     ${chart(c, 300, 160, false)}
-    <span class="rk"><span>${rankLabel(c.from)} → <b>${rankLabel(c.to)}</b></span><small>하루 ${c.d}개 · ${c.n}일</small></span>
+    <span class="rk"><span>${rankLabel(c.from)} → <b>${rankLabel(c.to)}</b></span><small>하루 ${c.d}개 · ${DAYS}일</small></span>
   </button>`).join('');
 document.getElementById('cases').addEventListener('click', e => {
   const b = e.target.closest('.case'); if (!b) return;
@@ -743,35 +739,6 @@ document.getElementById('minus').onclick = () => { qty.value = +qty.value - 1; c
 document.getElementById('plus').onclick = () => { qty.value = +qty.value + 1; calc(); };
 qty.onchange = calc;
 
-// 문의 접수 → RTDB REST로 inquiry/에 새 글 추가(규칙: 누구나 새 글 작성만, 읽기·수정은 직원만). admin.html이 실시간으로 봄
-const inq = document.getElementById('inq'), inqMsg = document.getElementById('inqMsg');
-// 동의 항목 '더보기' → 바로 아래 안내문 펼침/접기
-inq.querySelectorAll('.more-btn').forEach(b => b.onclick = () => {
-  const doc = b.parentElement.nextElementSibling, open = doc.hidden;
-  doc.hidden = !open; b.textContent = open ? '접기' : '더보기'; b.setAttribute('aria-expanded', open);
-});
-inq.onsubmit = async e => {
-  e.preventDefault();
-  const f = new FormData(inq), say = (t, ok) => { inqMsg.textContent = t; inqMsg.className = 'msg ' + (ok ? 'ok' : 'err'); };
-  if (f.get('website')) return; // 봇 차단용 숨은 칸
-  const name = f.get('name').trim(), phone = f.get('phone').trim(), message = f.get('message').trim();
-  if (!name) return say('이름을 입력해 주세요.');
-  if (!/^[0-9+\-() ]{9,20}$/.test(phone) || phone.replace(/\D/g, '').length < 9) return say('연락처를 확인해 주세요.');
-  if (!f.get('agree')) return say('(필수) 개인정보 수집·이용에 동의해 주세요.');
-  const btn = inq.querySelector('button'); btn.disabled = true;
-  try {
-    const res = await fetch(window.HIGHER_FIREBASE.databaseURL + '/inquiry.json', {
-      method: 'POST',
-      body: JSON.stringify({ type: 'shop', name, phone, message, ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
-    });
-    if (!res.ok) throw new Error(res.status);
-    inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
-  } catch (err) {
-    console.error('문의 저장 실패', err);
-    say('접수에 실패했습니다. 잠시 후 다시 시도하거나 카카오톡으로 문의해 주세요.');
-  } finally { btn.disabled = false; }
-};
-
 // 이벤트 기간: 2026-12-01부터 14일씩 끊은 구간 중 지금(한국 시간) 구간 + 마감까지 남은 날 자동 표시
 // (HTML 문구는 스크립트가 안 돌 때만 보임)
 (() => {
@@ -784,28 +751,8 @@ inq.onsubmit = async e => {
     `${start.getUTCFullYear()}년 ${md(start)} ~ ${md(end)} <em class="dday">${left ? '마감 D-' + left : '오늘 마감'}</em>`;
 })();
 
-// /index.html로 들어와도 주소창엔 /만 보이게
-if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
-
-// 페이지 안 이동(#market 등)은 주소창에 #을 남기지 않고 스크롤만 — 주소는 항상 http://haguni.kro.kr/
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (!a) return;
-  const id = a.getAttribute('href').slice(1);
-  e.preventDefault();
-  if (!id || id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
-  else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-});
-if (location.hash) {  // #이 붙은 주소로 들어와도 그 위치로 간 뒤 주소에서 #만 지움
-  const t = document.getElementById(location.hash.slice(1));
-  try { history.replaceState(null, '', location.pathname + location.search); } catch {}  // # 표시를 지워야 새로고침 때 그 위치로 다시 안 감(파일로 열어도)
-  if (t) setTimeout(() => t.scrollIntoView(), 0);
-}
-
-// 아래 고정 버튼(모바일)·오른쪽 아래 바로가기(데스크톱): 문의 칸이 보이면 숨김
-new IntersectionObserver(es => ['dock', 'fab'].forEach(id => document.getElementById(id).classList.toggle('hide', es[0].isIntersecting)), { threshold: .1 }).observe(document.getElementById('contact'));
-
 // 이벤트 팝업: '오늘 하루 보지 않기'는 이 브라우저에만 날짜로 저장
-const ev = document.getElementById('event'), today = new Date().toISOString().slice(0, 10);
+const ev = document.getElementById('event'), today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜
 let hidden = false;
 try { hidden = localStorage.getItem('evHide') === today; } catch {}
 if (!hidden && ev.showModal) ev.showModal();

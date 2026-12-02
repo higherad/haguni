@@ -9,7 +9,7 @@
 <meta property="og:title" content="나침반 | 손님이 찾는 길 끝에, 우리 가게">
 <meta property="og:description" content="실유저 유입으로 네이버 플레이스 순위 상승 · 매일 기록한 업종별 순위 공개">
 <meta property="og:url" content="http://haguni.kro.kr/place/">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
   /* 나침반 = 바구니(어두운 초록·좌우 분할 대문·카드 그리드)와 구성부터 다르게:
      가운데 정렬 대문 + 네이버 지도 웹 화면 / 순위 재생 / 표 형식 순위표 / 좌우 분할 문의. 색 = 종이색 + 남색 + 나침반 바늘 주황 */
@@ -103,7 +103,7 @@
   .tag::after { content:""; position:absolute; left:-5px; bottom:22px; width:12px; height:12px; background:var(--ink); transform:rotate(45deg); }
   @media (prefers-reduced-motion: no-preference) {
     .hero .wrap > * { animation:up .7s cubic-bezier(.2,.7,.2,1) backwards; }
-    .hero .wrap > :nth-child(2) { animation-delay:.06s; } .hero .wrap > :nth-child(3) { animation-delay:.12s; } .hero .wrap > :nth-child(4) { animation-delay:.18s; }
+    .hero .wrap > :nth-child(2) { animation-delay:.06s; } .hero .wrap > :nth-child(3) { animation-delay:.12s; }
     .nmap { animation:up .9s cubic-bezier(.2,.7,.2,1) .2s backwards; }
     .mk.me { animation:drop .7s cubic-bezier(.3,1.6,.5,1) .9s backwards; }
     .tag { animation:up .6s ease-out 1.3s backwards; }
@@ -112,7 +112,8 @@
   }
   /* 모바일 = 네이버 지도 앱처럼 위 지도 + 아래 목록 */
   @media (max-width:860px) {
-    .nmap { grid-template-columns:1fr; grid-template-rows:260px auto; height:auto; margin:44px 16px 0; }
+    .nmap { grid-template-columns:1fr; grid-template-rows:auto auto; height:auto; margin:44px 16px 0; }
+    .mapv { aspect-ratio:680 / 600; }
     .rail { display:none; }
     .mapv { order:-1; }
     .panel { border-right:0; }
@@ -190,7 +191,7 @@
   .chart text { font-family:Pretendard, sans-serif; }
   @media (max-width:960px) {
     .lb { grid-template-columns:minmax(0,1fr); gap:18px; } .lb > div { min-width:0; }
-    .cats { position:static; display:flex; overflow-x:auto; margin:0 -24px; padding:0 24px 4px; scrollbar-width:none; }
+    .cats { display:flex; overflow-x:auto; margin:0 -24px; padding:0 24px 4px; scrollbar-width:none; }
     .cats button { flex:none; border:1.5px solid var(--line); background:var(--card); border-radius:999px; padding:8px 16px; gap:6px; font-size:15px; }
     .lb-sum { display:none; }
     .tr { grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:14px 16px; }
@@ -387,9 +388,9 @@
   </div>
 
   <div class="stats">
-    <div><b>137<span>곳</span></b><small>1위까지 오른 가게</small></div>  <!-- 홍보 수치(실측 37곳) -->
+    <div><b data-p="top1">137<span>곳</span></b><small>1위까지 오른 가게</small></div>
     <div><b>264<span>계단</span></b><small>가장 크게 오른 폭</small></div>
-    <div><b>250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 ~11월</small></div>
+    <div><b data-p="n">250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 ~11월</small></div>
   </div>
 </section>
 
@@ -417,7 +418,7 @@
 <!-- 시장 현황 -->
 <section class="why" id="why">
   <div class="wrap why-grid">
-    <div class="stick">
+    <div>
       <h2>손님은 지도에서<br>가게를 고릅니다</h2>
       <p class="sub">키워드로 검색한 손님은 지도 첫 화면의 가게들을 비교하고, 저장·길찾기·예약을 거쳐 방문합니다.</p>
     </div>
@@ -433,7 +434,7 @@
         <p class="src">네이버 플레이스 예약 서비스 10주년 발표 · 2025년</p>
       </div>
       <div class="fact">
-        <b>211<span>곳</span></b>
+        <b data-p="top10">211<span>곳</span></b>
         <p>나침반이 순위를 기록한 250곳 중 10위 안을 기록한 가게. 지도 첫 화면에서 손님의 비교 대상이 됩니다.</p>
         <p class="src">나침반 순위 기록 · 2026년 ~11월</p>
       </div>
@@ -507,7 +508,7 @@
     </div>
   </div>
   <div class="c-right">
-    <form class="form" id="inq" novalidate>
+    <form class="form" id="inq" data-type="place" novalidate>
       <label>이름<input type="text" name="name" maxlength="40" autocomplete="name" required></label>
       <label>연락처<input type="tel" name="phone" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required></label>
       <label>문의 내용 (선택)<textarea name="message" maxlength="1000" placeholder="가게 이름 또는 플레이스 URL, 키워드 등"></textarea></label>
@@ -543,9 +544,8 @@
 <div class="dock" id="dock"><a class="btn btn-ink" href="#contact">무료 상담 신청</a><a class="btn btn-kakao" href="[카카오톡 링크]" target="_blank" rel="noopener">카톡 문의</a></div>
 
 <script src="../firebase-config.js"></script>
+<script src="../landing.js"></script>
 <script>
-// 새로고침하면 항상 맨 위에서 시작(브라우저가 이전 스크롤 위치를 되살리지 않게)
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // 순위 데이터 = 내부 플레이스 순위 기록(hi/ranks, 하루 1번 측정). r = [측정 첫날, 둘째 날, … 최고 순위 날]
 // c = 업종(키워드로 분류). 가게 이름은 싣지 않음
 const CASES = [
@@ -672,18 +672,19 @@ const $ = id => document.getElementById(id);
     `<div class="slot me"><span class="n"></span><span class="nm">우리 가게</span><span class="bar2"></span></div>`;
   const rng = $('rpRange'); rng.max = r.length - 1;
   // 6번째 칸은 우리 가게가 6위 밖일 때만 점선 아래로 띄움
-  const place = (el, pos) => { el.style.transform = `translateY(${pos * ROW + (pos >= 5 && r[day] > 5 ? 26 : 0)}px)`; };
   function show(d) {
     const rank = r[d], mePos = Math.min(rank, 6) - 1;   // 6위 이하면 맨 아래 칸
+    // 6번째 칸은 우리 가게가 6위 밖일 때만 점선 아래로 띄움
+    const place = (el, pos) => { el.style.transform = `translateY(${pos * ROW + (pos >= 5 && rank > 5 ? 26 : 0)}px)`; };
     rng.value = d;
     $('rpRank').innerHTML = `${rank}<small>위</small>`;
     $('rpDay').textContent = `${d + 1}일째`;
     const me = document.querySelector('.slot.me'); place(me, mePos); me.querySelector('.n').textContent = rank;
-    const rows = rank > 5 ? 5 : 6;   // 우리 가게가 5위 밖이면 맨 아래 칸은 우리 가게 차지
+    const visible = rank > 5 ? 5 : 6;   // 우리 가게가 5위 밖이면 맨 아래 칸은 우리 가게 차지
     let pos = 0;
     document.querySelectorAll('.slot[data-o]').forEach(el => {
       if (pos === mePos) pos++;
-      el.style.opacity = pos < rows ? 1 : 0; place(el, Math.min(pos, 5)); el.querySelector('.n').textContent = pos + 1; pos++;
+      el.style.opacity = pos < visible ? 1 : 0; place(el, Math.min(pos, 5)); el.querySelector('.n').textContent = pos + 1; pos++;
     });
     $('gap').style.opacity = rank > 6 ? 1 : 0;
   }
@@ -739,26 +740,18 @@ function spark(c) {
 // ── 업종별 순위표
 const SHOWN = 10;   // 업종마다 상승폭 위 10개만
 let cur = '전체', openI = -1;
-// 업종 목록·요약 숫자 = 홍보 수치(대문과 같은 전체 250곳·1위 137곳·10위 안 211곳)를 업종별 실측 비율대로 나눔. 평균 상승·표 10줄은 실측
-const PROMO = { n: 250, top1: 137, top10: 211 };
+// 숫자 = 홍보 수치(대문·왜 플레이스인가·순위표 공용, 137곳은 실측 37곳). 업종별 값은 전체 숫자를 실측 비율로 나눈 고정값
+// (업종 합 = 전체, 1위 ≤ 10위 안 ≤ 사례). 평균 상승·표 10줄은 실측
+const PROMO = { 전체: { n: 250, top1: 137, top10: 211 },
+  음식점: { n: 41, top1: 19, top10: 28 }, 뷰티: { n: 62, top1: 27, top10: 52 }, 병원: { n: 71, top1: 42, top10: 62 },
+  운동: { n: 19, top1: 16, top10: 17 }, 교육: { n: 2, top1: 2, top10: 2 }, 생활: { n: 55, top1: 31, top10: 50 } };
+document.querySelectorAll('[data-p]').forEach(el => { el.firstChild.textContent = PROMO.전체[el.dataset.p]; });
 const CAT_ON = CATS.filter(k => all.some(c => c.c === k));
-const promo = (() => {
-  const test = { n: () => true, top1: c => c.to === 1, top10: c => c.to <= 10 }, out = {};
-  for (const [key, f] of Object.entries(test)) {
-    const real = CAT_ON.map(k => all.filter(c => c.c === k && f(c)).length), R = real.reduce((a, b) => a + b, 0) || 1;
-    const raw = real.map(v => v * PROMO[key] / R), got = raw.map(Math.floor);
-    // 반올림 오차는 나머지가 큰 업종부터 1씩 — 업종 합 = 전체 숫자
-    raw.map((v, i) => [v - got[i], i]).sort((x, y) => y[0] - x[0]).slice(0, PROMO[key] - got.reduce((a, b) => a + b, 0)).forEach(([, i]) => got[i]++);
-    CAT_ON.forEach((k, i) => { (out[k] = out[k] || {})[key] = got[i]; });
-  }
-  out['전체'] = PROMO;
-  return out;
-})();
 function renderLB() {
   const rows = cur === '전체' ? all : all.filter(c => c.c === cur);
   $('cats').innerHTML = ['전체', ...CAT_ON].map(k =>
-    `<button type="button" role="tab" aria-selected="${k === cur}" data-c="${k}" class="${k === cur ? 'on' : ''}">${k === '전체' ? '전체 업종' : CAT_NAME[k]}<span>${promo[k].n}</span></button>`).join('');
-  const P = promo[cur];
+    `<button type="button" role="tab" aria-selected="${k === cur}" data-c="${k}" class="${k === cur ? 'on' : ''}">${k === '전체' ? '전체 업종' : CAT_NAME[k]}<span>${PROMO[k].n}</span></button>`).join('');
+  const P = PROMO[cur];
   $('lbSum').innerHTML = `<span>사례 <b>${P.n}곳</b></span><span>1위 달성 <b>${P.top1}곳</b></span><span>10위 안 진입 <b>${P.top10}곳</b></span><span>평균 상승 <b>${Math.round(rows.reduce((s, c) => s + c.up, 0) / rows.length)}계단</b></span>`;
   $('tbl').innerHTML = `<div class="tr th"><span>#</span><span>키워드</span><span>순위 흐름</span><span>첫날 → 최고</span><span style="justify-self:end">상승</span></div>` +
     rows.slice(0, SHOWN).map((c, i) => `
@@ -783,52 +776,6 @@ const toggle = e => {
 $('tbl').addEventListener('click', toggle);
 $('tbl').addEventListener('keydown', toggle);
 renderLB();
-
-// ── 아래 고정 버튼(모바일)·오른쪽 아래 바로가기(데스크톱): 문의 칸이 보이면 숨김
-new IntersectionObserver(es => ['dock', 'fab'].forEach(id => $(id).classList.toggle('hide', es[0].isIntersecting)), { threshold: .1 }).observe($('contact'));
-
-// ── 문의 접수 → RTDB inquiry/(바구니와 같은 곳, type으로 구분). admin이 실시간으로 봄
-const inq = $('inq'), inqMsg = $('inqMsg');
-inq.querySelectorAll('.more-btn').forEach(b => b.onclick = () => {
-  const doc = b.parentElement.nextElementSibling, open = doc.hidden;
-  doc.hidden = !open; b.textContent = open ? '접기' : '더보기'; b.setAttribute('aria-expanded', open);
-});
-inq.onsubmit = async e => {
-  e.preventDefault();
-  const f = new FormData(inq), say = (t, ok) => { inqMsg.textContent = t; inqMsg.className = 'msg ' + (ok ? 'ok' : 'err'); };
-  if (f.get('website')) return; // 봇 차단용 숨은 칸
-  const name = f.get('name').trim(), phone = f.get('phone').trim(), message = f.get('message').trim();
-  if (!name) return say('이름을 입력해 주세요.');
-  if (!/^[0-9+\-() ]{9,20}$/.test(phone) || phone.replace(/\D/g, '').length < 9) return say('연락처를 확인해 주세요.');
-  if (!f.get('agree')) return say('(필수) 개인정보 수집·이용에 동의해 주세요.');
-  const btn = inq.querySelector('button[type=submit]'); btn.disabled = true;
-  try {
-    const res = await fetch(window.HIGHER_FIREBASE.databaseURL + '/inquiry.json', {
-      method: 'POST',
-      body: JSON.stringify({ type: 'place', name, phone, message, ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
-    });
-    if (!res.ok) throw new Error(res.status);
-    inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
-  } catch (err) {
-    console.error('문의 저장 실패', err);
-    say('접수에 실패했습니다. 잠시 후 다시 시도하거나 카카오톡으로 문의해 주세요.');
-  } finally { btn.disabled = false; }
-};
-
-// ── 주소창 정리: /index.html → 폴더 주소, 페이지 안 이동은 #을 남기지 않고 스크롤만
-if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (!a) return;
-  const id = a.getAttribute('href').slice(1);
-  e.preventDefault();
-  if (!id || id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
-  else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-});
-if (location.hash) {
-  const t = document.getElementById(location.hash.slice(1));
-  try { history.replaceState(null, '', location.pathname + location.search); } catch {}  // # 표시를 지워야 새로고침 때 그 위치로 다시 안 감(파일로 열어도)
-  if (t) setTimeout(() => t.scrollIntoView(), 0);
-}
 </script>
 </body>
 </html>

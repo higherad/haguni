@@ -1,0 +1,59 @@
+// 바구니·나침반 공용: 새로고침 위치, 주소창 정리, 문의 접수, 동의 '더보기', 바로가기 숨김.
+// 페이지마다 다른 값은 문의 폼의 data-type(shop/place)뿐. firebase-config.js 다음에 불러올 것
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // 새로고침하면 항상 맨 위에서 시작(브라우저가 이전 스크롤 위치를 되살리지 않게)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  // 주소창 정리: /index.html → 폴더 주소, # 표시 지우기(남으면 새로고침마다 그 위치로 감).
+  // 파일로 열면 replaceState가 막힐 수 있어 try
+  const setUrl = url => { try { history.replaceState(null, '', url); } catch {} };
+  if (location.pathname.endsWith('/index.html')) setUrl(location.pathname.slice(0, -10) + location.search + location.hash);
+  if (location.hash) {
+    const t = $(location.hash.slice(1));
+    setUrl(location.pathname + location.search);
+    if (t) setTimeout(() => t.scrollIntoView(), 0);
+  }
+  // 페이지 안 이동은 #을 남기지 않고 스크롤만
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    e.preventDefault();
+    if (!id || id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else $(id)?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // 아래 고정 버튼(모바일)·오른쪽 아래 바로가기(데스크톱): 문의 칸이 보이면 숨김
+  if ($('contact')) new IntersectionObserver(es => ['dock', 'fab'].forEach(id => $(id)?.classList.toggle('hide', es[0].isIntersecting)), { threshold: .1 }).observe($('contact'));
+
+  // 문의 접수 → RTDB inquiry/(누구나 새 글만, 규칙이 필드 검증). admin이 실시간으로 봄
+  const inq = $('inq'); if (!inq) return;
+  const msg = $('inqMsg'), btn = inq.querySelector('button[type=submit]');
+  inq.querySelectorAll('.more-btn').forEach(b => b.onclick = () => {
+    const doc = b.parentElement.nextElementSibling, open = doc.hidden;
+    doc.hidden = !open; b.textContent = open ? '접기' : '더보기'; b.setAttribute('aria-expanded', open);
+  });
+  const say = (t, ok) => { msg.textContent = t; msg.className = 'msg ' + (ok ? 'ok' : 'err'); };
+  inq.onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(inq);
+    if (f.get('website')) return; // 봇 차단용 숨은 칸
+    const name = f.get('name').trim(), phone = f.get('phone').trim(), message = f.get('message').trim();
+    if (!name) return say('이름을 입력해 주세요.');
+    if (!/^[0-9+\-() ]{9,20}$/.test(phone) || phone.replace(/\D/g, '').length < 9) return say('연락처를 확인해 주세요.');
+    if (!f.get('agree')) return say('(필수) 개인정보 수집·이용에 동의해 주세요.');
+    btn.disabled = true;   // 전송 중 두 번 눌러 중복 접수되지 않게
+    try {
+      const res = await fetch(window.HIGHER_FIREBASE.databaseURL + '/inquiry.json', {
+        method: 'POST',
+        body: JSON.stringify({ type: inq.dataset.type, name, phone, message, ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
+      });
+      if (!res.ok) throw new Error(res.status);
+      inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
+    } catch (err) {
+      console.error('문의 저장 실패', err);
+      say('접수에 실패했습니다. 잠시 후 다시 시도하거나 카카오톡으로 문의해 주세요.');
+    } finally { btn.disabled = false; }
+  };
+})();

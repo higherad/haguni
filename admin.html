@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>문의 관리 | 바구니·나침반</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
   :root { --green:#03C75A; --green-dark:#02A84C; --green-soft:#E8F9EF; --ink:#1E2124; --ink-2:#4A5058; --muted:#8A9099; --line:#E4E7EB; --bg:#F5F6F7; --red:#E5484D; --amber:#B7791F; --amber-soft:#FFF4DB; }
   * { box-sizing:border-box; }
@@ -13,7 +13,6 @@
   button, input, select, textarea { font:inherit; }
   .btn { height:40px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); font-weight:700; cursor:pointer; }
   .btn-green { background:var(--green); border-color:var(--green); color:#fff; }
-  .btn-red { color:var(--red); }
 
   /* 로그인 */
   #login { min-height:100vh; display:grid; place-items:center; padding:16px; }
@@ -49,9 +48,9 @@
   .cs { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; white-space:nowrap; }
   .cs.yes { color:var(--green-dark); background:var(--green-soft); }
   .cs.no { color:var(--ink-2); background:#F0F2F4; }
-  /* 구분 = 어느 랜딩에서 온 문의인지(type 없음 = 쇼핑만 있던 때 문의) */
+  /* 구분 = 어느 랜딩에서 온 문의인지(type 없음 = 쇼핑, 모르는 type은 값 그대로) */
   .tp { display:inline-block; font-size:12px; font-weight:800; border-radius:6px; padding:2px 8px; white-space:nowrap; }
-  .tp.shop { color:#02A84C; background:#E8F9EF; }
+  .tp.shop { color:var(--green-dark); background:var(--green-soft); }
   .tp.place { color:#E2431F; background:#FFE8E0; }
   .tabs select { height:38px; border-radius:10px; border:1px solid var(--line); padding:0 10px; font-weight:600; background:#fff; }
   td.msg { white-space:pre-wrap; color:var(--ink-2); }
@@ -97,7 +96,7 @@
   </div></header>
   <main>
     <div class="err" id="err"></div>
-    <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="tabs"><span id="bar" style="display:contents"></span><input id="q" type="search" placeholder="이름·연락처·내용 검색"></div>
     <table>
       <colgroup><col style="width:120px"><col style="width:84px"><col style="width:110px"><col style="width:150px"><col style="width:100px"><col><col style="width:96px"><col style="width:120px"><col style="width:220px"><col style="width:56px"></colgroup>
       <thead><tr><th>접수 시각</th><th>구분</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th>담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
@@ -122,11 +121,12 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
 const app = initializeApp(window.HIGHER_FIREBASE, 'inquiry-admin');
 const db = getDatabase(app), auth = getAuth(app);
 const $ = id => document.getElementById(id);
-const TYPE = { shop: '쇼핑', place: '플레이스' }, typeOf = r => TYPE[r.type] ? r.type : 'shop';
+const TYPE = { shop: '쇼핑', place: '플레이스' }, typeOf = r => r.type || 'shop', stOf = r => r.status || '새 문의';
 const STATUS = [['새 문의', 's-new'], ['연락함', 's-call'], ['완료', 's-done']];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = ts => { const d = new Date(ts); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-let rows = [], tab = '전체', q = '', adf = '', tf = '', stop = null, me = { id: '', name: '' }; // adf = 광고 수신 거르기('' 전체·'yes'·'no'), tf = 구분 거르기('' 전체·'shop'·'place')
+// flt.adf = 광고 수신 거르기('' 전체·'yes'·'no'), flt.tf = 구분 거르기('' 전체·'shop'·'place')
+let rows = [], tab = '전체', q = '', flt = { adf: '', tf: '' }, stop = null, me = { id: '', name: '' };
 
 function showError(t) { $('err').textContent = t; $('err').style.display = t ? 'block' : 'none'; }
 
@@ -155,7 +155,7 @@ onAuthStateChanged(auth, user => {
     snap.forEach(c => { list.push({ id: c.key, ...c.val() }); });
     rows = list.reverse();
     $('live').textContent = '실시간'; $('live').classList.remove('off');
-    showError(''); render();
+    showError(''); renderBar(); renderList();
   }, err => {
     console.error('문의 목록 읽기 실패', err);
     $('live').textContent = '연결 끊김'; $('live').classList.add('off');
@@ -163,24 +163,27 @@ onAuthStateChanged(auth, user => {
   });
 });
 
-function render() {
-  const count = s => rows.filter(r => s === '전체' || (r.status || '새 문의') === s).length;
-  $('tabs').innerHTML = ['전체', ...STATUS.map(s => s[0])].map(s =>
+const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('');
+// 위 줄(상태 탭·거르기) — 검색칸은 다시 그리지 않음(한글 입력 조합이 끊기지 않게)
+function renderBar() {
+  const count = s => rows.filter(r => s === '전체' || stOf(r) === s).length;
+  $('bar').innerHTML = ['전체', ...STATUS.map(s => s[0])].map(s =>
     `<button type="button" data-tab="${s}" class="${s === tab ? 'on' : ''}">${s} ${count(s)}</button>`).join('') +
-    `<select id="tf" aria-label="구분으로 거르기">${[['', '구분 전체'], ...Object.entries(TYPE).map(([k, v]) => [k, `${v} ${rows.filter(r => typeOf(r) === k).length}`])]
-      .map(([v, t]) => `<option value="${v}" ${v === tf ? 'selected' : ''}>${t}</option>`).join('')}</select>` +
-    `<select id="adf" aria-label="광고 수신 동의로 거르기">${[['', '광고 수신 전체'], ['yes', `광고 수신 동의 ${rows.filter(r => r.ad === true).length}`], ['no', `미동의 ${rows.filter(r => r.ad !== true).length}`]]
-      .map(([v, t]) => `<option value="${v}" ${v === adf ? 'selected' : ''}>${t}</option>`).join('')}</select>` +
-    `<input id="q" type="search" placeholder="이름·연락처·내용 검색" value="${esc(q)}">`;
+    `<select id="tf" aria-label="구분으로 거르기">${opts([['', '구분 전체'], ...Object.entries(TYPE).map(([k, v]) => [k, `${v} ${rows.filter(r => typeOf(r) === k).length}`])], flt.tf)}</select>` +
+    `<select id="adf" aria-label="광고 수신 동의로 거르기">${opts([['', '광고 수신 전체'], ['yes', `광고 수신 동의 ${rows.filter(r => r.ad === true).length}`], ['no', `미동의 ${rows.filter(r => r.ad !== true).length}`]], flt.adf)}</select>`;
+}
+function renderList() {
+  // 쓰던 메모는 다시 그려도 유지(다른 직원 변경으로 목록이 새로 그려질 때 입력 중인 글이 사라지지 않게)
+  const a = document.activeElement, editing = a?.matches?.('textarea.memo') ? { id: a.closest('tr').dataset.id, v: a.value, p: a.selectionStart } : null;
   const kw = q.toLowerCase();
-  const list = rows.filter(r => (tab === '전체' || (r.status || '새 문의') === tab) &&
-    (!adf || (adf === 'yes') === (r.ad === true)) && (!tf || typeOf(r) === tf) &&
+  const list = rows.filter(r => (tab === '전체' || stOf(r) === tab) &&
+    (!flt.adf || (flt.adf === 'yes') === (r.ad === true)) && (!flt.tf || typeOf(r) === flt.tf) &&
     (!kw || [r.name, r.phone, r.message, r.memo].join(' ').toLowerCase().includes(kw)));
   $('list').innerHTML = list.length ? list.map(r => {
-    const st = r.status || '새 문의', cls = (STATUS.find(s => s[0] === st) || STATUS[0])[1];
+    const st = stOf(r), cls = (STATUS.find(s => s[0] === st) || STATUS[0])[1], t = typeOf(r);
     return `<tr class="${st === '새 문의' ? 'new' : ''}" data-id="${esc(r.id)}">
       <td class="time">${fmt(r.ts)}</td>
-      <td><span class="tp ${typeOf(r)}">${TYPE[typeOf(r)]}</span></td>
+      <td><span class="tp ${esc(t)}">${esc(TYPE[t] || t)}</span></td>
       <td class="name">${esc(r.name)}</td>
       <td><a class="tel" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a></td>
       <td>${r.ad === true ? '<span class="cs yes">동의</span>' : '<span class="cs no">미동의</span>'}</td>
@@ -193,7 +196,14 @@ function render() {
       <td><button class="del" type="button" data-act="del">삭제</button></td>
     </tr>`;
   }).join('') : `<tr><td colspan="10" class="empty">문의가 없습니다</td></tr>`;
-  $('list').querySelectorAll('textarea.memo').forEach(fitMemo);
+  if (editing) {
+    const t = $('list').querySelector(`tr[data-id="${CSS.escape(editing.id)}"] textarea.memo`);
+    if (t) { t.value = editing.v; t.focus(); t.setSelectionRange(editing.p, editing.p); }
+  }
+  // 메모 높이: 먼저 전부 auto로 바꾼 뒤 한꺼번에 재고 씀(줄마다 번갈아 하면 레이아웃 계산이 줄 수만큼 반복)
+  const ms = [...$('list').querySelectorAll('textarea.memo')];
+  ms.forEach(t => { t.style.height = 'auto'; });
+  ms.map(t => t.scrollHeight).forEach((h, i) => { ms[i].style.height = h + 2 + 'px'; });
 }
 function fitMemo(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
 
@@ -201,13 +211,9 @@ async function save(id, data) {
   try { await update(ref(db, 'inquiry/' + id), data); }
   catch (err) { console.error('문의 수정 실패', err); showError('저장하지 못했습니다: ' + err.message); }
 }
-$('tabs').addEventListener('click', e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); } });
-$('tabs').addEventListener('change', e => { if (e.target.id === 'adf') { adf = e.target.value; render(); } if (e.target.id === 'tf') { tf = e.target.value; render(); } });
-$('tabs').addEventListener('input', e => {
-  if (e.target.id !== 'q') return;
-  q = e.target.value; render();
-  const el = $('q'); el.focus(); el.setSelectionRange(q.length, q.length);
-});
+$('tabs').addEventListener('click', e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; renderBar(); renderList(); } });
+$('tabs').addEventListener('change', e => { if (e.target.id in flt) { flt[e.target.id] = e.target.value; renderList(); } });
+$('q').addEventListener('input', e => { q = e.target.value; renderList(); });
 $('list').addEventListener('input', e => { if (e.target.matches('textarea.memo')) fitMemo(e.target); });
 $('list').addEventListener('change', e => {
   const id = e.target.closest('tr')?.dataset.id; if (!id) return;
