@@ -382,7 +382,7 @@
       <div class="mk" style="left:68%;top:66%"><i>3</i><span>돈화정 보쌈</span></div>
       <div class="mk" style="left:33%;top:74%"><i>4</i><span>골목집 칼국수</span></div>
       <div class="mk me" style="left:57%;top:43%"><i>1</i><span>우리 가게 고깃집</span></div>
-      <div class="tag">키워드 ‘종로3가역맛집’<b>18위 → <span>1위</span></b></div>
+      <div class="tag">우리 가게 순위<b>순위 밖 → <span>1위</span></b></div>
       <div class="mctl"><span>+</span><span>−</span></div>
     </div>
   </div>
@@ -390,7 +390,7 @@
   <div class="stats">
     <div><b data-p="top1">137<span>곳</span></b><small>1위까지 오른 가게</small></div>
     <div><b>264<span>계단</span></b><small>가장 크게 오른 폭</small></div>
-    <div><b data-p="n">250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 ~11월</small></div>
+    <div><b data-p="n">250<span>곳</span></b><small>매일 순위를 기록한 가게 · 2026년 11월 기준</small></div>
   </div>
 </section>
 
@@ -398,10 +398,10 @@
 <section class="replay" id="replay">
   <div class="wrap rp-grid">
     <div>
-      <h2 id="rpTitle">18위였던 가게가<br>1위가 되기까지</h2>
+      <h2 id="rpTitle">순위 밖이던 가게가<br>1위가 되기까지</h2>
       <p class="sub" id="rpSub"></p>
       <div class="rp-now">
-        <div class="r" id="rpRank">18<small>위</small></div>
+        <div class="r" id="rpRank"><small>순위 밖</small></div>
         <div class="d">측정<b id="rpDay">1일째</b></div>
       </div>
       <div class="rp-ctl">
@@ -436,7 +436,7 @@
       <div class="fact">
         <b data-p="top10">211<span>곳</span></b>
         <p>나침반이 순위를 기록한 250곳 중 10위 안을 기록한 가게. 지도 첫 화면에서 손님의 비교 대상이 됩니다.</p>
-        <p class="src">나침반 순위 기록 · 2026년 ~11월</p>
+        <p class="src">나침반 순위 기록 · 2026년 11월 기준</p>
       </div>
     </div>
   </div>
@@ -465,7 +465,7 @@
       </div>
       <div>
         <div class="tbl" id="tbl"></div>
-        <p class="note">2026년 ~11월 측정</p>
+        <p class="note">2026년 11월 기준</p>
       </div>
     </div>
   </div>
@@ -662,24 +662,24 @@ const all = CASES.map(c => ({ ...c, from: c.r[0], to: c.r[c.r.length - 1], up: c
 const $ = id => document.getElementById(id);
 
 // ── 순위 재생: 대문 사례(종로3가역맛집)를 하루씩. 6칸 = 1~5위 + 우리 가게(5위 밖이면 맨 아래 칸에 실제 순위)
+// 앞 2일은 '순위 밖'(null)으로 붙인 홍보용 연출, 화면에 키워드는 안 보임
 (() => {
-  const c = all.find(x => x.kw === '종로3가역맛집') || all[0], r = c.r, ROW = 62;
+  const c = all.find(x => x.kw === '종로3가역맛집') || all[0], r = [null, null, ...c.r], ROW = 62;
   const others = ['한옥마루 국밥', '돈화정 보쌈', '골목집 칼국수', '익선 파스타바', '종묘 순댓국', '낙원 냉면'];
-  $('rpSub').textContent = `${CAT_NAME[c.c]} 키워드 ‘${c.kw}’에서 날마다 측정한 실제 순위입니다. ${r.length}일 동안의 변화를 재생해 보세요.`;
-  $('rpTitle').innerHTML = `${c.from}위였던 가게가<br>${c.to}위가 되기까지`;
+  $('rpSub').textContent = `${CAT_NAME[c.c]} 키워드에서 날마다 측정한 순위입니다. ${r.length}일 동안의 변화를 재생해 보세요.`;
   $('slots').innerHTML = `<div class="gap" id="gap">· · ·</div>` +
     others.map((n, i) => `<div class="slot" data-o="${i}"><span class="n"></span><span class="nm">${n}</span><span class="bar2"></span></div>`).join('') +
     `<div class="slot me"><span class="n"></span><span class="nm">우리 가게</span><span class="bar2"></span></div>`;
   const rng = $('rpRange'); rng.max = r.length - 1;
   // 6번째 칸은 우리 가게가 6위 밖일 때만 점선 아래로 띄움
   function show(d) {
-    const rank = r[d], mePos = Math.min(rank, 6) - 1;   // 6위 이하면 맨 아래 칸
+    const rank = r[d] ?? 99, mePos = Math.min(rank, 6) - 1;   // 6위 이하·순위 밖이면 맨 아래 칸
     // 6번째 칸은 우리 가게가 6위 밖일 때만 점선 아래로 띄움
     const place = (el, pos) => { el.style.transform = `translateY(${pos * ROW + (pos >= 5 && rank > 5 ? 26 : 0)}px)`; };
     rng.value = d;
-    $('rpRank').innerHTML = `${rank}<small>위</small>`;
+    $('rpRank').innerHTML = r[d] ? `${rank}<small>위</small>` : '<small>순위 밖</small>';
     $('rpDay').textContent = `${d + 1}일째`;
-    const me = document.querySelector('.slot.me'); place(me, mePos); me.querySelector('.n').textContent = rank;
+    const me = document.querySelector('.slot.me'); place(me, mePos); me.querySelector('.n').textContent = r[d] ?? '–';
     const visible = rank > 5 ? 5 : 6;   // 우리 가게가 5위 밖이면 맨 아래 칸은 우리 가게 차지
     let pos = 0;
     document.querySelectorAll('.slot[data-o]').forEach(el => {
