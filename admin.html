@@ -125,7 +125,7 @@
   <main id="out" hidden>
     <div class="paste">
       <div><div class="lbl"><label for="src">① 오픈채팅방 텍스트 붙여넣기</label></div><textarea id="src" placeholder="[닉네임] [오후 12:50] 광고글…"></textarea></div>
-      <div><div class="lbl"><label for="msg">② 보낼 문구 (내 계정에 저장, 칸을 벗어나면 저장)</label><button type="button" id="copyMsg">문구 복사</button></div><textarea id="msg"></textarea></div>
+      <div><div class="lbl"><label for="msg">② 보낼 문구 (수정하면 자동 저장)</label><button type="button" id="copyMsg">문구 복사</button></div><textarea id="msg"></textarea></div>
     </div>
     <div class="tabs" id="oTabs">
       <button type="button" class="btn btn-green" id="run" style="height:38px">목록에 추가</button>
@@ -376,8 +376,11 @@ $('run').onclick = async () => {
   fresh = new Set(added); $('src').value = ''; renderOut();
   toast(`새 업체 ${added.length}곳 · 이미 있던 업체 ${rows.length - added.length}곳`);
 };
-$('msg').addEventListener('change', () => update(ref(db, 'outreach/msgs'), { [me.id]: $('msg').value })
-  .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }));
+// 보낼 문구 자동 저장 — 입력이 0.6초 멈추면 저장(글자마다 쓰지 않게)
+const saveMsg = () => { clearTimeout(saveMsg.t); update(ref(db, 'outreach/msgs'), { [me.id]: $('msg').value })
+  .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }); };
+$('msg').addEventListener('input', () => { clearTimeout(saveMsg.t); saveMsg.t = setTimeout(saveMsg, 600); });
+$('msg').addEventListener('change', saveMsg); // 칸을 벗어나면 기다리지 않고 바로
 $('hideSent').onchange = renderOut;
 // 카톡 발송 엑셀 = 지금 화면에 보이는 업체 그대로(구분·보낸 곳 숨기기 적용)
 $('oXlsx').onclick = () => {
