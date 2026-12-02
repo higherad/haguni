@@ -36,6 +36,7 @@
   .tabs button { height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; }
   .tabs button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
   #run { background:var(--green); border-color:var(--green); color:#fff; }
+  #xlsx { background:var(--green); border-color:var(--green); color:#fff; }
   .tabs input[type=search] { margin-left:auto; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; width:min(240px, 100%); }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; table-layout:fixed; }
   th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
@@ -140,7 +141,7 @@
   </main>
   <main id="inq">
     <div class="err" id="err"></div>
-    <div class="tabs" id="tabs"><span id="bar" style="display:contents"></span><input id="q" type="search" placeholder="이름·연락처·내용 검색"></div>
+    <div class="tabs" id="tabs"><span id="bar" style="display:contents"></span><input id="q" type="search" placeholder="이름·연락처·내용 검색"><button type="button" id="xlsx">엑셀 다운로드</button></div>
     <table>
       <colgroup><col style="width:120px"><col style="width:84px"><col style="width:110px"><col style="width:150px"><col style="width:100px"><col><col style="width:96px"><col style="width:120px"><col style="width:220px"><col style="width:56px"></colgroup>
       <thead><tr><th>접수 시각</th><th>구분</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th>담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
@@ -222,13 +223,17 @@ function renderBar() {
     `<select id="tf" aria-label="구분으로 거르기">${opts([['', '구분 전체'], ...Object.entries(TYPE).map(([k, v]) => [k, `${v} ${rows.filter(r => typeOf(r) === k).length}`])], flt.tf)}</select>` +
     `<select id="adf" aria-label="광고 수신 동의로 거르기">${opts([['', '광고 수신 전체'], ['yes', `광고 수신 동의 ${rows.filter(r => r.ad === true).length}`], ['no', `미동의 ${rows.filter(r => r.ad !== true).length}`]], flt.adf)}</select>`;
 }
+// 지금 탭·거르기·검색에 맞는 문의(화면 목록·엑셀 다운로드 공용)
+function shownRows() {
+  const kw = q.toLowerCase();
+  return rows.filter(r => (tab === '전체' || stOf(r) === tab) &&
+    (!flt.adf || (flt.adf === 'yes') === (r.ad === true)) && (!flt.tf || typeOf(r) === flt.tf) &&
+    (!kw || [r.name, r.phone, r.message, r.memo].join(' ').toLowerCase().includes(kw)));
+}
 function renderList() {
   // 쓰던 메모는 다시 그려도 유지(다른 직원 변경으로 목록이 새로 그려질 때 입력 중인 글이 사라지지 않게)
   const a = document.activeElement, editing = a?.matches?.('textarea.memo') ? { id: a.closest('tr').dataset.id, v: a.value, p: a.selectionStart } : null;
-  const kw = q.toLowerCase();
-  const list = rows.filter(r => (tab === '전체' || stOf(r) === tab) &&
-    (!flt.adf || (flt.adf === 'yes') === (r.ad === true)) && (!flt.tf || typeOf(r) === flt.tf) &&
-    (!kw || [r.name, r.phone, r.message, r.memo].join(' ').toLowerCase().includes(kw)));
+  const list = shownRows();
   $('list').innerHTML = list.length ? list.map(r => {
     const st = stOf(r), cls = (STATUS.find(s => s[0] === st) || STATUS[0])[1], t = typeOf(r);
     return `<tr class="${st === '새 문의' ? 'new' : ''}" data-id="${esc(r.id)}">
@@ -264,6 +269,23 @@ async function save(id, data) {
 $('tabs').addEventListener('click', e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; renderBar(); renderList(); } });
 $('tabs').addEventListener('change', e => { if (e.target.id in flt) { flt[e.target.id] = e.target.value; renderList(); } });
 $('q').addEventListener('input', e => { q = e.target.value; renderList(); });
+// 엑셀 = 지금 화면에 보이는 문의 그대로(탭·거르기·검색 적용). 라이브러리는 누를 때 한 번만 받음
+$('xlsx').onclick = async () => {
+  const list = shownRows();
+  if (!list.length) return alert('내려받을 문의가 없습니다.');
+  try {
+    if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = () => rej(new Error('엑셀 라이브러리를 불러오지 못했습니다.')); document.head.appendChild(s); });
+    const full = ts => { const d = new Date(ts); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const data = list.map(r => ({ '접수 시각': full(r.ts), '구분': TYPE[typeOf(r)] || typeOf(r), '이름': r.name || '', '연락처': r.phone || '',
+      '광고 수신': r.ad === true ? '동의' : '미동의', '문의 내용': r.message || '', '상태': stOf(r),
+      '담당자': stOf(r) !== '새 문의' ? r.statusBy || '' : '', '처리 시각': stOf(r) !== '새 문의' && r.statusAt ? full(r.statusAt) : '', '메모': r.memo || '' }));
+    const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new();
+    ws['!cols'] = [16, 8, 10, 15, 9, 60, 8, 8, 16, 40].map(wch => ({ wch }));
+    XLSX.utils.book_append_sheet(wb, ws, '문의');
+    const t = new Date(), ymd = `${String(t.getFullYear()).slice(2)}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`;
+    XLSX.writeFile(wb, `문의_${ymd}.xlsx`);
+  } catch (err) { console.error('엑셀 다운로드 실패', err); alert('엑셀을 만들지 못했습니다: ' + err.message); }
+};
 $('list').addEventListener('input', e => { if (e.target.matches('textarea.memo')) fitMemo(e.target); });
 $('list').addEventListener('change', e => {
   const id = e.target.closest('tr')?.dataset.id; if (!id) return;
