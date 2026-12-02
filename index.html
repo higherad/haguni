@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>네이버 순위 광고 | 쇼핑 · 플레이스</title>
 <meta name="description" content="네이버 쇼핑 상품 순위는 바구니, 네이버 플레이스(지도) 순위는 나침반.">
 <meta property="og:type" content="website">
@@ -14,6 +15,7 @@
   /* 대문 = 두 랜딩으로 가는 갈림길. 각 카드는 그 랜딩의 색·분위기를 그대로 미리 보여 줌 */
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:#F3F4F6; color:#15181D; font-family:Pretendard, "Malgun Gothic", sans-serif; word-break:keep-all; display:flex; flex-direction:column; }
+  body[hidden] { display:none; }
   main { flex:1; width:100%; max-width:1080px; margin:0 auto; padding:72px 24px; display:flex; flex-direction:column; justify-content:center; }
   h1 { margin:0; font-size:clamp(30px, 4.4vw, 48px); font-weight:900; letter-spacing:-.04em; line-height:1.25; }
   .sub { margin:14px 0 0; color:#5B616B; font-size:18px; }
@@ -36,7 +38,15 @@
   @media (max-width:760px) { .pick { grid-template-columns:1fr; } .card { min-height:260px; padding:28px; } main { padding:48px 20px; } }
 </style>
 </head>
-<body>
+<body hidden>
+<!-- 갈림길은 직원 로그인한 사람만 — admin과 같은 로그인 세션(앱 이름 inquiry-admin), 없으면 admin 로그인 후 여기로 돌아옴 -->
+<script src="firebase-config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
+const auth = getAuth(initializeApp(window.HIGHER_FIREBASE, 'inquiry-admin'));
+onAuthStateChanged(auth, user => { if (user) document.body.hidden = false; else location.replace('admin.html?home'); });
+</script>
 <main>
   <h1>어디에서 순위를 올릴까요?</h1>
   <p class="sub">상품을 파는 곳이면 쇼핑, 손님이 찾아오는 가게면 플레이스</p>

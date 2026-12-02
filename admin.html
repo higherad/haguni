@@ -71,6 +71,7 @@
   .err { background:#FFF6F6; border:1px solid #F5C2C4; color:var(--red); border-radius:12px; padding:14px 16px; margin-bottom:16px; display:none; }
   /* 메뉴(문의 관리·카톡 발송) — 카톡 발송은 OUTREACH 계정만 보임 */
   nav.menu { display:flex; gap:4px; }
+  nav.menu[hidden] { display:none; }
   nav.menu button { height:36px; padding:0 12px; border:0; border-radius:8px; background:none; font-weight:700; color:var(--muted); cursor:pointer; }
   nav.menu button.on { background:var(--green-soft); color:var(--green-dark); }
   .paste { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
@@ -189,6 +190,7 @@ onAuthStateChanged(auth, user => {
   $('login').style.display = user ? 'none' : 'grid';
   $('app').style.display = user ? 'block' : 'none';
   if (!user) return;
+  if (new URLSearchParams(location.search).has('home')) return location.replace('./'); // 갈림길(/)에서 로그인하러 온 경우 되돌려 보냄
   me.id = user.email.replace('@higherad.app', ''); me.name = me.id;
   $('me').textContent = me.id;
   if (OUTREACH.includes(me.id)) { $('menu').hidden = false; oStop = startOutreach(); }
