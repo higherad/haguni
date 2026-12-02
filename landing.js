@@ -50,6 +50,8 @@
         body: JSON.stringify({ type: inq.dataset.type, name, phone, message, ad: !!f.get('ad'), status: '새 문의', ts: { '.sv': 'timestamp' } }),
       });
       if (!res.ok) throw new Error(res.status);
+      // 텔레그램 Hi_Key_Bot '문의 접수' 알림 — 봇이 RTDB에서 새 문의를 직접 읽음(실패해도 매시 보충)
+      fetch('https://naver-keyword-bot-938928195180.asia-northeast3.run.app/inquiry-alert', { method: 'POST', keepalive: true }).catch(() => {});
       inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
     } catch (err) {
       console.error('문의 저장 실패', err);
