@@ -123,8 +123,8 @@
       <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span>
     </div>
     <table>
-      <colgroup><col style="width:110px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:96px"><col style="width:96px"></colgroup>
-      <thead><tr><th>보냄</th><th>구분</th><th>닉네임</th><th>ID</th><th>링크</th><th>광고 내용</th><th>발견</th><th></th></tr></thead>
+      <colgroup><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:96px"><col style="width:110px"></colgroup>
+      <thead><tr><th>업데이트</th><th>구분</th><th>닉네임</th><th>ID</th><th>링크</th><th>광고 내용</th><th></th><th>보냄</th></tr></thead>
       <tbody id="oList"></tbody>
     </table>
   </main>
@@ -307,14 +307,14 @@ function renderOut() {
   const btns = (vs, act, show = v => v) => vs.map(v => `<button type="button" class="v" data-act="${act}" data-v="${esc(v)}">${esc(show(v))}</button>`).join('<br>') || '<span style="color:#8A9099">-</span>';
   const d = s => (s || '').slice(2);
   $('oList').innerHTML = list.length ? list.map(r => `<tr class="${r.sentAt ? 'sent' : ''}" data-k="${esc(r.k)}">
-      <td><label><input type="checkbox" data-act="sent" ${r.sentAt ? 'checked' : ''}> 보냄</label>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
+      <td class="time">${d(r.last)}</td>
       <td>${fresh.has(r.k) ? '<span class="tp new">NEW</span><br>' : ''}${r.cats.map(c => `<span class="tp c ${c === '기타' ? 'etc' : ''}">${esc(c)}</span>`).join('<br>')}</td>
       <td>${esc(r.nicks.join(' / '))}</td>
       <td>${btns(r.ids, 'id')}</td>
       <td>${btns(r.links, 'open', v => v.replace(/^https:\/\//, ''))}</td>
       <td><div class="ad-body">${esc(r.body)}</div></td>
-      <td class="time">${d(r.first)}${r.last && r.last !== r.first ? `<br>~ ${d(r.last)}` : ''}</td>
       <td><button type="button" class="v" data-act="msg">문구 복사</button><br><button class="del" type="button" data-act="odel">삭제</button></td>
+      <td><label><input type="checkbox" data-act="sent" ${r.sentAt ? 'checked' : ''}> 보냄</label>${r.sentAt ? `<span class="stamp"><b>${esc(r.sentBy)}</b>${d(r.sentAt)}</span>` : ''}</td>
     </tr>`).join('') : `<tr><td colspan="8" class="empty">${all.length ? '조건에 맞는 업체가 없습니다' : '오픈채팅방 텍스트를 붙여넣고 [목록에 추가]를 누르세요'}</td></tr>`;
 }
 
