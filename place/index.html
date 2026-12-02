@@ -152,7 +152,6 @@
   .fact b { display:block; font-size:clamp(44px, 6vw, 76px); font-weight:900; letter-spacing:-.05em; line-height:1; }
   .fact b span { color:var(--pin); }
   .fact p { margin-top:16px; color:var(--ink-2); font-size:18px; }
-  .fact .src { margin-top:12px; font-size:13px; color:var(--muted); }
   @media (max-width:900px) { .why-grid { grid-template-columns:1fr; gap:40px; } }
 
   /* 진행 방식: 큰 번호 줄 */
@@ -426,17 +425,14 @@
       <div class="fact">
         <b>지도·<span>길찾기</span></b>
         <p>네이버 플레이스를 쓰는 소상공인이 가장 중요한 기능으로 꼽았습니다. 수도권 사업자는 그 중요도를 비수도권보다 3.87배 높게 평가했습니다.</p>
-        <p class="src">KAIST·서울과기대 연구팀 · 소상공인 3,257곳 조사 · 2025년 11월 발표</p>
       </div>
       <div class="fact">
         <b>5억 <span>건+</span></b>
         <p>네이버 플레이스 누적 예약 건수. 그중 70% 이상이 최근 3년 사이에 생겼습니다.</p>
-        <p class="src">네이버 플레이스 예약 서비스 10주년 발표 · 2025년</p>
       </div>
       <div class="fact">
         <b data-p="top10">211<span>곳</span></b>
         <p>나침반이 순위를 기록한 250곳 중 10위 안을 기록한 가게. 지도 첫 화면에서 손님의 비교 대상이 됩니다.</p>
-        <p class="src">나침반 순위 기록 · 2026년 11월 기준</p>
       </div>
     </div>
   </div>
@@ -665,7 +661,10 @@ const $ = id => document.getElementById(id);
 // r = 순위 밖(null)에서 1위까지 2주 홍보용 연출(실측 아님), 화면에 키워드는 안 보임
 (() => {
   const c = { c: '음식점' }, r = [null, 96, 74, 58, 61, 42, 29, 18, 12, 8, 5, 4, 2, 1], ROW = 62;
-  const others = ['한옥마루 국밥', '돈화정 보쌈', '골목집 칼국수', '익선 파스타바', '종묘 순댓국', '낙원 냉면'];
+  const others = ['한옥마루 국밥', '돈화정 보쌈', '골목집 칼국수', '익선 파스타바', '종묘 순댓국', '낙원 냉면', '피맛골 전집', '청계 닭한마리'];
+  // 날마다 다른 가게 순위(others 번호, 위부터 6곳) — 서로 오가고 새 가게가 들고 남. 마지막 날은 대문 지도(2 한옥마루·3 돈화정·4 골목집)와 같게
+  const ORDER = ['504163', '540136', '450612', '405216', '042571', '024715', '042173', '401237', '041325', '014235', '012435', '012345', '012435', '012435'];
+  console.assert(ORDER.length === r.length, '순위 재생: ORDER와 r 날짜 수가 다름');
   $('rpSub').textContent = `${CAT_NAME[c.c]} 키워드에서 날마다 측정한 순위입니다. ${r.length}일 동안의 변화를 재생해 보세요.`;
   $('slots').innerHTML = `<div class="gap" id="gap">· · ·</div>` +
     others.map((n, i) => `<div class="slot" data-o="${i}"><span class="n"></span><span class="nm">${n}</span><span class="bar2"></span></div>`).join('') +
@@ -681,10 +680,10 @@ const $ = id => document.getElementById(id);
     $('rpDay').textContent = `${d + 1}일째`;
     const me = document.querySelector('.slot.me'); place(me, mePos); me.querySelector('.n').textContent = r[d] ?? '–';
     const visible = rank > 5 ? 5 : 6;   // 우리 가게가 5위 밖이면 맨 아래 칸은 우리 가게 차지
-    let pos = 0;
+    // 그날 6곳에 없는 가게는 맨 아래로 내려가며 사라짐(다시 들어올 땐 아래에서 올라옴)
     document.querySelectorAll('.slot[data-o]').forEach(el => {
-      if (pos === mePos) pos++;
-      el.style.opacity = pos < visible ? 1 : 0; place(el, Math.min(pos, 5)); el.querySelector('.n').textContent = pos + 1; pos++;
+      const k = ORDER[d].indexOf(el.dataset.o), pos = k < 0 ? 6 : k >= mePos ? k + 1 : k;
+      el.style.opacity = pos < visible ? 1 : 0; place(el, Math.min(pos, 5)); el.querySelector('.n').textContent = pos + 1;
     });
     $('gap').style.opacity = rank > 6 ? 1 : 0;
   }
