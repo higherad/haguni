@@ -148,9 +148,9 @@
     .tabs .seg .dsel select { position:absolute; inset:0; width:100%; height:100%; opacity:0; }
     /* 항목 필터 = 화면 아래 떠 있는 반투명 바 */
     #out { padding-bottom:110px; }
-    .tabs .seg.cat { position:fixed; z-index:20; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom)); flex-wrap:nowrap; gap:0; padding:6px; border-radius:999px;
+    .tabs .seg.cat { position:fixed; z-index:20; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom)); width:max-content; max-width:calc(100vw - 16px); flex-wrap:nowrap; gap:0; padding:6px; border-radius:999px;
       background:rgba(255,255,255,.72); -webkit-backdrop-filter:blur(16px) saturate(1.6); backdrop-filter:blur(16px) saturate(1.6); border:1px solid rgba(255,255,255,.9); box-shadow:0 12px 32px rgba(20,22,25,.16); }
-    .tabs .seg.cat button { position:relative; height:auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 11px 6px; border-radius:999px; font-size:11px; color:var(--muted); }
+    .tabs .seg.cat button { position:relative; height:auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 11px 6px; border-radius:999px; font-size:11px; white-space:nowrap; color:var(--muted); }
     .tabs .seg.cat button.on { background:rgba(255,255,255,.95); color:var(--ink); box-shadow:0 2px 8px rgba(20,22,25,.08); }
     .seg.cat .ic { display:block; }
     .seg.cat .n { position:absolute; top:2px; right:4px; margin:0; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--ink); color:#fff; font-size:10px; line-height:16px; }
@@ -163,7 +163,8 @@
     #out td.cats br, #out td.ids br, #out td.links br { display:none; } #out td.cats .tp { margin-right:3px; }
     #out td.nick { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     #out tr.sent td.nick::after { content:' · 보냄'; color:var(--green-dark); font-weight:600; font-size:12px; }
-    #out td.ids, #out td.links { grid-column:1/-1; padding-top:6px; } #out td button.v { margin-right:4px; }
+    #out td.ids, #out td.links { grid-column:1/-1; padding-top:6px; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 4px; } #out td button.v { margin:0 0 3px; }
+    #out td.ids::before, #out td.links::before { content:'ID'; flex:0 0 34px; font-size:12px; font-weight:700; color:var(--muted); } #out td.links::before { content:'링크'; }
     #out td.empty { grid-column:1/-1; }
   }
 </style>
