@@ -141,6 +141,7 @@
       <button type="button" class="btn btn-green" id="run" style="height:38px">목록에 추가</button>
       <span id="oBar" style="display:contents"></span>
       <label style="font-size:14px;color:var(--ink-2)"><input type="checkbox" id="hideSent"> 보낸 곳 숨기기</label>
+      <button type="button" id="oPurge">오래된 업체 삭제</button>
       <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span><button type="button" id="oXlsx">엑셀 다운로드</button>
     </div>
     <table>
@@ -319,7 +320,7 @@ $('list').addEventListener('click', async e => {
 // ---- 카톡 발송 — 오픈채팅방 홍보글에서 뽑은 업체를 outreach/co/{키}에 누적, 보낼 문구 = outreach/msgs/{내 아이디}(계정마다 따로) ----
 // 메뉴는 아래 두 계정만 보임. 실제로 막는 건 RTDB 규칙 outreach(같은 두 계정만 읽기·쓰기)
 const OUTREACH = ['admin', 'higherad1']; // 박성진·주병주
-let co = {}, fresh = new Set(), oFilter = '전체', oStop = null;
+let co = {}, fresh = new Set(), oFilter = '전체', oDate = '', oStop = null;
 const encKey = k => encodeURIComponent(k).replace(/\./g, '%2E'); // RTDB 키엔 . / # $ [ ] 못 씀
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD(내 PC 시각)
 const uniq = (a, b) => [...new Set([...(a || []), ...b])];
@@ -342,16 +343,18 @@ function startOutreach() {
   return () => { s1(); s2(); };
 }
 
-// 지금 구분·보낸 곳 숨기기에 맞는 업체(화면 목록·엑셀 공용)
+// 지금 업데이트 날짜·구분·보낸 곳 숨기기에 맞는 업체(화면 목록·엑셀 공용)
 function outRows() {
   const all = Object.entries(co).map(([k, r]) => ({ ...r, k, cats: r.cats || ['기타'], nicks: r.nicks || [], links: r.links || [], ids: r.ids || [] }))
     .sort((a, b) => (b.last || '').localeCompare(a.last || '') || (b.first || '').localeCompare(a.first || ''));
-  const vis = all.filter(r => !($('hideSent').checked && r.sentAt));
+  const vis = all.filter(r => !($('hideSent').checked && r.sentAt) && (!oDate || r.last === oDate));
   return { all, vis, list: vis.filter(r => oFilter === '전체' || r.cats.includes(oFilter)) };
 }
 function renderOut() {
+  if (oDate && !Object.values(co).some(r => r.last === oDate)) oDate = ''; // 고른 날짜 업체가 다 지워지면 전체로
   const { all, vis, list } = outRows();
-  $('oBar').innerHTML = ['전체', ...Object.keys(CATS), '기타'].map(c =>
+  const days = {}; all.forEach(r => { if (r.last) days[r.last] = (days[r.last] || 0) + 1; });
+  $('oBar').innerHTML = `<select id="oDate" aria-label="업데이트 날짜로 거르기">${opts([['', '업데이트 전체'], ...Object.keys(days).map(d => [d, `${d.slice(2)} · ${days[d]}곳`])], oDate)}</select>` + ['전체', ...Object.keys(CATS), '기타'].map(c =>
     `<button type="button" data-f="${c}" class="${c === oFilter ? 'on' : ''}">${c} ${c === '전체' ? vis.length : vis.filter(r => r.cats.includes(c)).length}</button>`).join('');
   $('oCount').textContent = `전체 ${all.length}곳 · 보낸 곳 ${all.filter(r => r.sentAt).length}곳`;
   const btns = (vs, act, show = v => v) => vs.map(v => `<button type="button" class="v" data-act="${act}" data-v="${esc(v)}">${esc(show(v))}</button>`).join('<br>') || '<span style="color:#8A9099">-</span>';
@@ -392,7 +395,21 @@ const saveMsg = () => { clearTimeout(saveMsg.t); update(ref(db, 'outreach/msgs')
 $('msg').addEventListener('input', () => { clearTimeout(saveMsg.t); saveMsg.t = setTimeout(saveMsg, 600); });
 $('msg').addEventListener('change', saveMsg); // 칸을 벗어나면 기다리지 않고 바로
 $('hideSent').onchange = renderOut;
-// 카톡 발송 엑셀 = 지금 화면에 보이는 업체 그대로(구분·보낸 곳 숨기기 적용)
+$('oTabs').addEventListener('change', e => { if (e.target.id === 'oDate') { oDate = e.target.value; renderOut(); } });
+// 오래된 업체 일괄 삭제 — 마지막 업데이트가 N일보다 오래된 업체를 한 번에 지움(보냄 기록도 같이 사라짐)
+$('oPurge').onclick = async () => {
+  const n = prompt('마지막 업데이트가 며칠보다 오래된 업체를 지울까요?', '30');
+  if (n === null) return;
+  if (!/^\d+$/.test(n.trim())) return alert('숫자(일)로 입력해 주세요.');
+  const cut = new Date(Date.now() - +n * 864e5).toLocaleDateString('sv-SE');
+  const old = Object.keys(co).filter(k => (co[k].last || co[k].first || '') < cut);
+  if (!old.length) return alert(`${cut} 이전에 업데이트된 업체가 없습니다.`);
+  const sent = old.filter(k => co[k].sentAt).length;
+  if (!confirm(`${cut} 이전에 마지막으로 업데이트된 업체 ${old.length}곳(보낸 곳 ${sent}곳)을 지울까요?\n보냄 기록도 같이 지워져, 다시 붙여넣으면 새 업체로 들어옵니다.`)) return;
+  try { await update(ref(db, 'outreach/co'), Object.fromEntries(old.map(k => [k, null]))); toast(`${old.length}곳 삭제됨`); }
+  catch (err) { console.error('오래된 업체 삭제 실패', err); alert('삭제하지 못했습니다: ' + err.message); }
+};
+// 카톡 발송 엑셀 = 지금 화면에 보이는 업체 그대로(업데이트 날짜·구분·보낸 곳 숨기기 적용)
 $('oXlsx').onclick = () => {
   const { list } = outRows();
   if (!list.length) return alert('내려받을 업체가 없습니다.');
