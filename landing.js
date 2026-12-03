@@ -3,6 +3,17 @@
 (() => {
   const $ = id => document.getElementById(id);
 
+  // GA4: 방문 자동 집계 + 전환 2개(문의 접수 generate_lead, 카톡 클릭 kakao_click). page = shop/place
+  const GA_ID = 'G-01T4L4ZGVV'; // GA4 측정 ID(G-XXXX). 비어 있으면 GA를 아예 안 불러옴
+  const page = location.pathname.split('/').filter(Boolean)[0] || 'home';
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  if (GA_ID) {
+    document.head.appendChild(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID }));
+    gtag('js', new Date()); gtag('config', GA_ID);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('a[href*="pf.kakao.com"]')) gtag('event', 'kakao_click', { page }); });
+
   // 새로고침하면 항상 맨 위에서 시작(브라우저가 이전 스크롤 위치를 되살리지 않게)
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -52,6 +63,7 @@
       if (!res.ok) throw new Error(res.status);
       // 텔레그램 Hi_Key_Bot '문의 접수' 알림 — 봇이 RTDB에서 새 문의를 직접 읽음(실패해도 매시 보충)
       fetch('https://naver-keyword-bot-938928195180.asia-northeast3.run.app/inquiry-alert', { method: 'POST', keepalive: true }).catch(() => {});
+      gtag('event', 'generate_lead', { page });
       inq.reset(); say('문의가 접수되었습니다. 빠르게 연락드리겠습니다.', true);
     } catch (err) {
       console.error('문의 저장 실패', err);
