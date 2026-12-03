@@ -36,11 +36,27 @@
   .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
   .tabs button { height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; }
   .tabs button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
-  #run { background:var(--green); border-color:var(--green); color:#fff; }
-  /* 보낸 곳 숨기기 = 켬/끔 버튼, 구분 탭(검정 알약)과 헷갈리지 않게 네모·초록 */
-  .tabs #hideSent { border-radius:10px; color:var(--ink-2); }
-  .tabs #hideSent.on { background:var(--green-soft); border-color:#BEEBD1; color:var(--green-dark); }
-  #xlsx, #oXlsx { background:var(--green); border-color:var(--green); color:#fff; }
+  /* 하나만 고르는 탭(상태·구분) = 흰 바 하나로 묶고 고른 것만 검은 네모 */
+  .seg { display:inline-flex; flex-wrap:wrap; gap:2px; padding:4px; background:#fff; border:1px solid var(--line); border-radius:14px; }
+  .tabs .seg button { height:32px; padding:0 12px; border:0; border-radius:10px; background:none; color:var(--muted); }
+  .tabs .seg button:hover { color:var(--ink); }
+  .tabs .seg button.on { background:var(--ink); color:#fff; }
+  /* 목록에 추가·엑셀 = 탭 바와 같은 높이(42)·네모, 아이콘 + 글자 */
+  .tabs #run, .tabs #xlsx, .tabs #oXlsx { height:42px; border-radius:12px; display:inline-flex; align-items:center; gap:6px; }
+  .tabs #run { background:var(--green); border-color:var(--green); color:#fff; }
+  .tabs #xlsx, .tabs #oXlsx { background:#fff; border-color:var(--line); color:var(--green-dark); }
+  .tabs #xlsx:hover, .tabs #oXlsx:hover { border-color:var(--green); }
+  /* 도구 바(보낸 곳 숨기기·오래된 업체 삭제·날짜) = 탭 바와 같은 흰 바, 글자는 진하게 */
+  .tabs .seg.tools button { display:inline-flex; align-items:center; gap:6px; color:var(--ink-2); }
+  .tabs .seg.tools button:hover { background:var(--bg); }
+  .tabs #hideSent.on { background:var(--green-soft); color:var(--green-dark); }
+  .tabs #oPurge:hover { color:var(--red); }
+  .seg .sep { width:1px; margin:6px 4px; background:var(--line); }
+  .seg .dsel { display:inline-flex; align-items:center; gap:4px; padding-left:10px; color:var(--ink-2); }
+  .tabs .seg select { height:32px; border:0; padding:0 4px; background:none; color:var(--ink-2); cursor:pointer; }
+  /* 업체 수 = 숫자만 굵게 */
+  .tabs .right { margin-left:auto; display:flex; align-items:center; gap:8px; } /* 줄이 넘치면 업체 수·엑셀이 같이 오른쪽 아래로 */
+  #oCount { color:var(--muted); font-size:14px; } #oCount b { color:var(--ink); }
   .tabs input[type=search] { margin-left:auto; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; width:min(240px, 100%); }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; table-layout:fixed; }
   th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
@@ -141,11 +157,10 @@
       <div><div class="lbl"><label for="msg">② 보낼 문구 (수정하면 자동 저장)</label><button type="button" id="copyMsg">문구 복사</button></div><textarea id="msg"></textarea></div>
     </div>
     <div class="tabs" id="oTabs">
-      <button type="button" class="btn btn-green" id="run" style="height:38px">목록에 추가</button>
+      <button type="button" id="run"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>목록에 추가</button>
+      <span class="seg tools"><button type="button" id="hideSent" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.1 6.1A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>보낸 곳 숨기기</button><button type="button" id="oPurge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>오래된 업체 삭제</button><span class="sep"></span><label class="dsel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><select id="oDate" aria-label="업데이트 날짜로 거르기"></select></label></span>
       <span id="oBar" style="display:contents"></span>
-      <button type="button" id="hideSent" aria-pressed="false">보낸 곳 숨기기</button>
-      <button type="button" id="oPurge">오래된 업체 삭제</button>
-      <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span><button type="button" id="oXlsx">엑셀 다운로드</button>
+      <span class="right"><span id="oCount"></span><button type="button" id="oXlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>엑셀 다운로드</button></span>
     </div>
     <table>
       <colgroup><col style="width:100px"><col style="width:92px"><col style="width:84px"><col style="width:130px"><col style="width:140px"><col style="width:240px"><col><col style="width:58px"></colgroup>
@@ -155,7 +170,7 @@
   </main>
   <main id="inq">
     <div class="err" id="err"></div>
-    <div class="tabs" id="tabs"><span id="bar" style="display:contents"></span><input id="q" type="search" placeholder="이름·연락처·내용 검색"><button type="button" id="xlsx">엑셀 다운로드</button></div>
+    <div class="tabs" id="tabs"><span id="bar" style="display:contents"></span><input id="q" type="search" placeholder="이름·연락처·내용 검색"><button type="button" id="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>엑셀 다운로드</button></div>
     <table>
       <colgroup><col style="width:120px"><col style="width:84px"><col style="width:110px"><col style="width:150px"><col style="width:100px"><col><col style="width:96px"><col style="width:120px"><col style="width:220px"><col style="width:56px"></colgroup>
       <thead><tr><th>접수 시각</th><th>구분</th><th>이름</th><th>연락처</th><th>광고 수신</th><th>문의 내용</th><th class="stampc">담당자</th><th>상태</th><th>메모</th><th></th></tr></thead>
@@ -232,8 +247,8 @@ const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${v === c
 // 위 줄(상태 탭·거르기) — 검색칸은 다시 그리지 않음(한글 입력 조합이 끊기지 않게)
 function renderBar() {
   const count = s => rows.filter(r => s === '전체' || stOf(r) === s).length;
-  $('bar').innerHTML = ['전체', ...STATUS.map(s => s[0])].map(s =>
-    `<button type="button" data-tab="${s}" class="${s === tab ? 'on' : ''}">${s} ${count(s)}</button>`).join('') +
+  $('bar').innerHTML = '<span class="seg">' + ['전체', ...STATUS.map(s => s[0])].map(s =>
+    `<button type="button" data-tab="${s}" class="${s === tab ? 'on' : ''}">${s} ${count(s)}</button>`).join('') + '</span>' +
     `<select id="tf" aria-label="구분으로 거르기">${opts([['', '구분 전체'], ...Object.entries(TYPE).map(([k, v]) => [k, `${v} ${rows.filter(r => typeOf(r) === k).length}`])], flt.tf)}</select>` +
     `<select id="adf" aria-label="광고 수신 동의로 거르기">${opts([['', '광고 수신 전체'], ['yes', `광고 수신 동의 ${rows.filter(r => r.ad === true).length}`], ['no', `미동의 ${rows.filter(r => r.ad !== true).length}`]], flt.adf)}</select>`;
 }
@@ -357,9 +372,10 @@ function renderOut() {
   if (oDate && !Object.values(co).some(r => r.last === oDate)) oDate = ''; // 고른 날짜 업체가 다 지워지면 전체로
   const { all, vis, list } = outRows();
   const days = {}; all.forEach(r => { if (r.last) days[r.last] = (days[r.last] || 0) + 1; });
-  $('oBar').innerHTML = `<select id="oDate" aria-label="업데이트 날짜로 거르기">${opts([['', '업데이트 전체'], ...Object.keys(days).map(d => [d, `${d.slice(2)} · ${days[d]}곳`])], oDate)}</select>` + ['전체', ...Object.keys(CATS), '기타'].map(c =>
-    `<button type="button" data-f="${c}" class="${c === oFilter ? 'on' : ''}">${c} ${c === '전체' ? vis.length : vis.filter(r => r.cats.includes(c)).length}</button>`).join('');
-  $('oCount').textContent = `전체 ${all.length}곳 · 보낸 곳 ${all.filter(r => r.sentAt).length}곳`;
+  $('oDate').innerHTML = opts([['', '업데이트 전체'], ...Object.keys(days).map(d => [d, `${d.slice(2)} · ${days[d]}곳`])], oDate);
+  $('oBar').innerHTML = '<span class="seg">' + ['전체', ...Object.keys(CATS), '기타'].map(c =>
+    `<button type="button" data-f="${c}" class="${c === oFilter ? 'on' : ''}">${c} ${c === '전체' ? vis.length : vis.filter(r => r.cats.includes(c)).length}</button>`).join('') + '</span>';
+  $('oCount').innerHTML = `전체 <b>${all.length}</b>곳 · 보낸 곳 <b>${all.filter(r => r.sentAt).length}</b>곳`;
   const btns = (vs, act, show = v => v) => vs.map(v => `<button type="button" class="v" data-act="${act}" data-v="${esc(v)}">${esc(show(v))}</button>`).join('<br>') || '<span style="color:#8A9099">-</span>';
   const d = s => (s || '').slice(2);
   $('oList').innerHTML = list.length ? list.map(r => `<tr class="${r.sentAt ? 'sent' : ''}" data-k="${esc(r.k)}">
@@ -397,7 +413,7 @@ const saveMsg = () => { clearTimeout(saveMsg.t); update(ref(db, 'outreach/msgs')
   .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }); };
 $('msg').addEventListener('input', () => { clearTimeout(saveMsg.t); saveMsg.t = setTimeout(saveMsg, 600); });
 $('msg').addEventListener('change', saveMsg); // 칸을 벗어나면 기다리지 않고 바로
-$('hideSent').onclick = e => { const on = e.currentTarget.classList.toggle('on'); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = (on ? '✓ ' : '') + '보낸 곳 숨기기'; renderOut(); };
+$('hideSent').onclick = e => { e.currentTarget.setAttribute('aria-pressed', e.currentTarget.classList.toggle('on')); renderOut(); };
 $('oTabs').addEventListener('change', e => { if (e.target.id === 'oDate') { oDate = e.target.value; renderOut(); } });
 // 오래된 업체 일괄 삭제 — 마지막 업데이트가 N일보다 오래된 업체를 한 번에 지움(보냄 기록도 같이 사라짐)
 $('oPurge').onclick = async () => {
