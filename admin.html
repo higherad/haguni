@@ -37,6 +37,9 @@
   .tabs button { height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; }
   .tabs button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
   #run { background:var(--green); border-color:var(--green); color:#fff; }
+  /* 보낸 곳 숨기기 = 켬/끔 버튼, 구분 탭(검정 알약)과 헷갈리지 않게 네모·초록 */
+  .tabs #hideSent { border-radius:10px; color:var(--ink-2); }
+  .tabs #hideSent.on { background:var(--green-soft); border-color:#BEEBD1; color:var(--green-dark); }
   #xlsx, #oXlsx { background:var(--green); border-color:var(--green); color:#fff; }
   .tabs input[type=search] { margin-left:auto; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; width:min(240px, 100%); }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; table-layout:fixed; }
@@ -140,7 +143,7 @@
     <div class="tabs" id="oTabs">
       <button type="button" class="btn btn-green" id="run" style="height:38px">목록에 추가</button>
       <span id="oBar" style="display:contents"></span>
-      <label style="font-size:14px;color:var(--ink-2)"><input type="checkbox" id="hideSent"> 보낸 곳 숨기기</label>
+      <button type="button" id="hideSent" aria-pressed="false">보낸 곳 숨기기</button>
       <button type="button" id="oPurge">오래된 업체 삭제</button>
       <span id="oCount" style="margin-left:auto;color:var(--muted);font-size:14px"></span><button type="button" id="oXlsx">엑셀 다운로드</button>
     </div>
@@ -347,7 +350,7 @@ function startOutreach() {
 function outRows() {
   const all = Object.entries(co).map(([k, r]) => ({ ...r, k, cats: r.cats || ['기타'], nicks: r.nicks || [], links: r.links || [], ids: r.ids || [] }))
     .sort((a, b) => (b.last || '').localeCompare(a.last || '') || (b.first || '').localeCompare(a.first || ''));
-  const vis = all.filter(r => !($('hideSent').checked && r.sentAt) && (!oDate || r.last === oDate));
+  const vis = all.filter(r => !($('hideSent').classList.contains('on') && r.sentAt) && (!oDate || r.last === oDate));
   return { all, vis, list: vis.filter(r => oFilter === '전체' || r.cats.includes(oFilter)) };
 }
 function renderOut() {
@@ -394,7 +397,7 @@ const saveMsg = () => { clearTimeout(saveMsg.t); update(ref(db, 'outreach/msgs')
   .catch(err => { console.error('보낼 문구 저장 실패', err); alert('문구를 저장하지 못했습니다: ' + err.message); }); };
 $('msg').addEventListener('input', () => { clearTimeout(saveMsg.t); saveMsg.t = setTimeout(saveMsg, 600); });
 $('msg').addEventListener('change', saveMsg); // 칸을 벗어나면 기다리지 않고 바로
-$('hideSent').onchange = renderOut;
+$('hideSent').onclick = e => { const on = e.currentTarget.classList.toggle('on'); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = (on ? '✓ ' : '') + '보낸 곳 숨기기'; renderOut(); };
 $('oTabs').addEventListener('change', e => { if (e.target.id === 'oDate') { oDate = e.target.value; renderOut(); } });
 // 오래된 업체 일괄 삭제 — 마지막 업데이트가 N일보다 오래된 업체를 한 번에 지움(보냄 기록도 같이 사라짐)
 $('oPurge').onclick = async () => {
